@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { SeriesPageView } from '@/components/series/SeriesPageView'
-import { getSeries, series } from '@/data/registry'
+import { getSeries, series, volumesLabel } from '@/data/registry'
 import { withSharing } from '@/lib/metadata'
 
 export function generateStaticParams() {
@@ -19,8 +19,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const item = getSeries(slug)
   if (!item) return {}
   return withSharing({
-    title: `Forthcoming volumes — ${item.code}`,
-    description: `Forthcoming volumes in ${item.title}.`,
+    title: `${volumesLabel(item)} — ${item.code}`,
+    description: `${volumesLabel(item) === 'Volumes' ? 'Published and forthcoming volumes' : 'Forthcoming volumes'} in ${item.title}.`,
     alternates: { canonical: `/series/${slug}/volumes` },
   })
 }

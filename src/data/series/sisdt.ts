@@ -65,10 +65,10 @@ const volumes: SeriesVolume[] = [
     title: 'Quantum-Safe Cyber Defense: Cryptography, Protocols, and Migration Strategies',
     expectedDate: 'November 2026',
     cover: '/images/covers/volumes/sisdt-v1-quantum-safe-cyber-defense-publisher.jpg', // publisher-logo artwork, Volume badge top right (November 2026)
-    publishedDate: null,
+    publishedDate: 'November 30, 2026', // published; e-book deposited with the NCL on 1 December 2026 (publisher)
     doi: null,
     isbn: '978-626-93492-0-3', // assigned by the NCL ISBN Center (e-book, PDF), November 2026
-    pages: 180,
+    pages: 177, // the published PDF, cover to last page (Full Book.pdf, December 2026)
     contributorRole: 'authors',
     editors: [brijGupta, vijayanSugumaran],
     description: [
@@ -340,7 +340,7 @@ export const sisdt: Series = {
     ctas: [
       { label: 'Propose a volume', pageId: 'propose-volume' },
       { label: 'Editorial board', pageId: 'editorial-board' },
-      { label: 'Forthcoming volumes', pageId: 'volumes' },
+      { label: 'Volumes', pageId: 'volumes' },
     ],
     facts: seriesFacts,
     editorsLabel: 'Series editor',
@@ -401,7 +401,7 @@ export const sisdt: Series = {
       ]),
     ]),
     page('indexing-abstracting', 'Indexing & abstracting', 'Indexing and Abstracting', 'Indexing status of SISDT.', []), // Blank until indexing is confirmed (publisher, November 2026).
-    page('volumes', 'Forthcoming volumes', 'Forthcoming volumes', 'Forthcoming volumes in SISDT.', [
+    page('volumes', 'Volumes', 'Volumes', 'Published and forthcoming volumes in SISDT.', [
       plain([
         'The volumes of SISDT are listed below; each links to its own page. We currently welcome proposals for monographs, edited collections, and conference proceedings within the series scope.',
       ]),

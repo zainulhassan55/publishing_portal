@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
-import { series, seriesPageHref, visibleVolumes, volumeByLine, volumeDateLine, volumeNamesLine } from '@/data/registry'
+import { series, seriesPageHref, visibleVolumes, volumeByLine, volumeDateLine, volumeNamesLine, volumesLabel } from '@/data/registry'
+import type { Series, SeriesVolume } from '@/types/publishing'
 import { subjects } from '@/data/subjects'
 import { withSharing } from '@/lib/metadata'
 
@@ -12,10 +13,14 @@ export const metadata: Metadata = withSharing({
   alternates: { canonical: '/series' },
 })
 
-// Every forthcoming (not yet published) volume across the series, soonest first, for the
-// featured strip at the top of the page. expectedDate is "Month YYYY".
-const forthcoming = series
-  .flatMap((s) => visibleVolumes(s).map((v) => ({ s, v })))
+type Entry = { s: Series; v: SeriesVolume }
+const all: Entry[] = series.flatMap((s) => visibleVolumes(s).map((v) => ({ s, v })))
+
+// The two strips at the top of the page: published volumes, newest first (publishedDate
+// is e.g. "November 30, 2026"), then forthcoming ones, soonest first (expectedDate is
+// "Month YYYY").
+const published = all.filter(({ v }) => v.publishedDate).sort((a, b) => Date.parse(b.v.publishedDate!) - Date.parse(a.v.publishedDate!))
+const forthcoming = all
   .filter(({ v }) => !v.publishedDate)
   .sort((a, b) => Date.parse(`1 ${a.v.expectedDate}`) - Date.parse(`1 ${b.v.expectedDate}`))
 
@@ -24,6 +29,61 @@ const excerpt = (text: string | undefined, max = 240) => {
   if (!text) return ''
   if (text.length <= max) return text
   return `${text.slice(0, text.lastIndexOf(' ', max)).replace(/[,;:.]$/, '')}…`
+}
+
+/** A titled strip of volume cards with covers; nothing when the list is empty. */
+function VolumeStrip({ id, title, volumes }: { id: string; title: string; volumes: Entry[] }) {
+  if (!volumes.length) return null
+  return (
+    <section aria-labelledby={id} style={{ padding: '32px 0 36px', borderBottom: '1px solid var(--line,#DCE1E6)' }}>
+      <h2 id={id} style={{ margin: '0 0 22px', fontFamily: 'var(--font-serif)', fontSize: 28, fontWeight: 600, color: 'var(--ink,#101B27)' }}>
+        {title}
+      </h2>
+      <ul className="fc-grid" style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gridTemplateColumns: 'repeat(4,minmax(0,1fr))', gap: '32px 28px' }}>
+        {volumes.map(({ s, v }) => {
+          const href = `/series/${s.slug}/volumes/${v.slug}`
+          return (
+            <li key={`${s.slug}/${v.slug}`} className="fc-card" style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
+              <Link
+                href={href}
+                tabIndex={-1}
+                aria-hidden="true"
+                className="fc-cover"
+                style={{ position: 'relative', display: 'block', aspectRatio: '2 / 3', borderRadius: 3, overflow: 'hidden', background: 'var(--brand,#0F2B46)', boxShadow: '0 8px 22px rgba(16,27,39,.18)', marginBottom: 6 }}
+              >
+                {v.cover && <Image src={v.cover} alt="" fill sizes="(max-width:760px) 45vw, 300px" style={{ objectFit: 'cover' }} />}
+                {/* Brief preview shown over the cover on hover (pointer devices only). */}
+                <span className="fc-peek">
+                  <span style={{ fontSize: 11, letterSpacing: '.08em', textTransform: 'uppercase', color: '#F2C14E', fontWeight: 600 }}>
+                    {s.code} · Volume {v.number}
+                  </span>
+                  <span style={{ fontSize: 13, lineHeight: 1.45, fontWeight: 700 }}>{volumeByLine(v)}</span>
+                  <span style={{ fontSize: 12.5, lineHeight: 1.4, color: '#D5DEE7' }}>
+                    {[v.pages ? `${v.pages} pages` : '', 'E-book', v.publishedDate ?? v.expectedDate].filter(Boolean).join(' · ')}
+                  </span>
+                  <span style={{ fontSize: 13, lineHeight: 1.55, color: '#E8EEF4', flex: '1 1 auto', overflow: 'hidden' }}>{excerpt(v.description[0])}</span>
+                  <span style={{ fontSize: 13, fontWeight: 700, color: '#fff' }}>View book details →</span>
+                </span>
+              </Link>
+              <span style={{ fontSize: 12, letterSpacing: '.06em', textTransform: 'uppercase', color: 'var(--ink-3,#3C4854)' }}>
+                {s.code} · <strong style={{ fontWeight: 700, color: 'var(--ink,#101B27)' }}>Volume {v.number}</strong>
+              </span>
+              <h3 style={{ margin: 0, fontFamily: 'var(--font-serif)', fontSize: 19, fontWeight: 600, lineHeight: 1.3 }}>
+                <Link href={href} style={{ color: 'var(--ink,#101B27)' }}>
+                  {v.title}
+                </Link>
+              </h3>
+              <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, fontWeight: 700, color: 'var(--ink-2,#1F2A36)' }}>{volumeNamesLine(v)}</p>
+              <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: 'var(--muted,#505C68)' }}>{volumeDateLine(v)}</p>
+              <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, fontWeight: 700, color: 'var(--ink-2,#1F2A36)' }}>
+                ISBN: {v.isbn ?? <span style={{ fontWeight: 400, fontStyle: 'italic', color: 'var(--muted,#505C68)' }}>To be assigned</span>}
+              </p>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
+  )
 }
 
 export default function SeriesIndex() {
@@ -42,56 +102,8 @@ export default function SeriesIndex() {
         </p>
       </div>
 
-      {forthcoming.length > 0 && (
-        <section aria-labelledby="forthcoming-heading" style={{ padding: '32px 0 36px', borderBottom: '1px solid var(--line,#DCE1E6)' }}>
-          <h2 id="forthcoming-heading" style={{ margin: '0 0 22px', fontFamily: 'var(--font-serif)', fontSize: 28, fontWeight: 600, color: 'var(--ink,#101B27)' }}>
-            Forthcoming volumes
-          </h2>
-          <ul className="fc-grid" style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gridTemplateColumns: 'repeat(4,minmax(0,1fr))', gap: '32px 28px' }}>
-            {forthcoming.map(({ s, v }) => {
-              const href = `/series/${s.slug}/volumes/${v.slug}`
-              return (
-                <li key={`${s.slug}/${v.slug}`} className="fc-card" style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
-                  <Link
-                    href={href}
-                    tabIndex={-1}
-                    aria-hidden="true"
-                    className="fc-cover"
-                    style={{ position: 'relative', display: 'block', aspectRatio: '2 / 3', borderRadius: 3, overflow: 'hidden', background: 'var(--brand,#0F2B46)', boxShadow: '0 8px 22px rgba(16,27,39,.18)', marginBottom: 6 }}
-                  >
-                    {v.cover && <Image src={v.cover} alt="" fill sizes="(max-width:760px) 45vw, 300px" style={{ objectFit: 'cover' }} />}
-                    {/* Brief preview shown over the cover on hover (pointer devices only). */}
-                    <span className="fc-peek">
-                      <span style={{ fontSize: 11, letterSpacing: '.08em', textTransform: 'uppercase', color: '#F2C14E', fontWeight: 600 }}>
-                        {s.code} · Volume {v.number}
-                      </span>
-                      <span style={{ fontSize: 13, lineHeight: 1.45, fontWeight: 700 }}>{volumeByLine(v)}</span>
-                      <span style={{ fontSize: 12.5, lineHeight: 1.4, color: '#D5DEE7' }}>
-                        {[v.pages ? `${v.pages} pages` : '', 'E-book', v.expectedDate].filter(Boolean).join(' · ')}
-                      </span>
-                      <span style={{ fontSize: 13, lineHeight: 1.55, color: '#E8EEF4', flex: '1 1 auto', overflow: 'hidden' }}>{excerpt(v.description[0])}</span>
-                      <span style={{ fontSize: 13, fontWeight: 700, color: '#fff' }}>View book details →</span>
-                    </span>
-                  </Link>
-                  <span style={{ fontSize: 12, letterSpacing: '.06em', textTransform: 'uppercase', color: 'var(--ink-3,#3C4854)' }}>
-                    {s.code} · <strong style={{ fontWeight: 700, color: 'var(--ink,#101B27)' }}>Volume {v.number}</strong>
-                  </span>
-                  <h3 style={{ margin: 0, fontFamily: 'var(--font-serif)', fontSize: 19, fontWeight: 600, lineHeight: 1.3 }}>
-                    <Link href={href} style={{ color: 'var(--ink,#101B27)' }}>
-                      {v.title}
-                    </Link>
-                  </h3>
-                  <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, fontWeight: 700, color: 'var(--ink-2,#1F2A36)' }}>{volumeNamesLine(v)}</p>
-                  <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: 'var(--muted,#505C68)' }}>{volumeDateLine(v)}</p>
-                  <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, fontWeight: 700, color: 'var(--ink-2,#1F2A36)' }}>
-                    ISBN: {v.isbn ?? <span style={{ fontWeight: 400, fontStyle: 'italic', color: 'var(--muted,#505C68)' }}>To be assigned</span>}
-                  </p>
-                </li>
-              )
-            })}
-          </ul>
-        </section>
-      )}
+      <VolumeStrip id="published-heading" title="Published volumes" volumes={published} />
+      <VolumeStrip id="forthcoming-heading" title="Forthcoming volumes" volumes={forthcoming} />
 
       {series.map((s) => {
         const subject = subjects[s.subjectKey]
@@ -133,7 +145,7 @@ export default function SeriesIndex() {
               <div className="srs-wide" style={{ display: 'flex', gap: '8px 18px', flexWrap: 'wrap', fontSize: 14, fontWeight: 500, marginTop: 4 }}>
                 <Link href={`/series/${s.slug}`}>Series home</Link>
                 <Link href={seriesPageHref(s.slug, 'propose-volume')}>Propose a volume</Link>
-                <Link href={seriesPageHref(s.slug, 'volumes')}>Forthcoming volumes</Link>
+                <Link href={seriesPageHref(s.slug, 'volumes')}>{volumesLabel(s)}</Link>
               </div>
             </div>
           </section>

@@ -211,6 +211,12 @@ export const volumeDateLine = (v: { expectedDate: string; publishedDate: string 
 export const volumeAccessLabel = (v: { access?: 'open' | 'subscription' }) =>
   v.access === 'open' ? 'Open access' : v.access === 'subscription' ? 'Subscription access' : null
 
+/** True once any of a series' announced volumes is published. */
+export const hasPublishedVolume = (s: Series | undefined) => visibleVolumes(s).some((v) => !!v.publishedDate)
+
+/** How links to a series' volume list read: "Forthcoming volumes" until something is published, then "Volumes". */
+export const volumesLabel = (s: Series | undefined) => (hasPublishedVolume(s) ? 'Volumes' : 'Forthcoming volumes')
+
 /** "Forthcoming · E-book · Open access" (publisher, November 2026); the access part only once confirmed. */
 export const volumeStatusLine = (v: { publishedDate: string | null; access?: 'open' | 'subscription' }) =>
   [v.publishedDate ? 'Published' : 'Forthcoming', 'E-book', volumeAccessLabel(v)].filter(Boolean).join(' · ')
