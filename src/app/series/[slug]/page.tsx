@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import { JournalHome, type HomeArticle } from '@/components/mockup/JournalHome'
 import { contributorLine } from '@/components/series/SeriesPageView'
 import { publishedVolumes } from '@/lib/books/volumes'
-import { getSeries, series, visibleVolumes, volumeDateLine, volumeNamesLine, volumeStatusLine } from '@/data/registry'
+import { getSeries, series, visibleVolumes, volumeDateLine, volumeNamesLine, volumeStatusLine, volumesLabel } from '@/data/registry'
 import { clampText, formatDate } from '@/lib/format'
 import { VOLUME_FORMATS } from '@/lib/forms/options'
 import { getPublication, mastheadFor } from '@/lib/publication'
@@ -72,7 +72,7 @@ export default async function SeriesPage({ params }: { params: Promise<{ slug: s
       masthead={masthead}
       topics={item.topics}
       aimsHref={pub.pageHref('aims-scope')}
-      listTitle="Forthcoming volumes"
+      listTitle={volumesLabel(item)}
       listHref={pub.pageHref('volumes')}
       items={items}
       emptyText={empty}
