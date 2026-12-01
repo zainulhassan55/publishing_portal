@@ -9,7 +9,7 @@ const CHAPTERS: Record<string, number> = {
 }
 
 test('book prices match the NCL ISBN batch; chapters have fixed US$ and NT$ prices', () => {
-  assert.deepEqual(VOLUME_PRICES['sisdt/quantum-safe-cyber-defense'], { bookUsd: 120, bookTwd: 4000, chapterUsd: 25, chapterTwd: 800 })
+  assert.deepEqual(VOLUME_PRICES['sisdt/quantum-safe-cyber-defense'], { bookUsd: 120, bookTwd: 4000, chapterUsd: 25, chapterTwd: 800, freeChapters: [1] })
   assert.deepEqual(VOLUME_PRICES['lnmri/agentic-generative-ai-intelligent-automation'], { bookUsd: 100, bookTwd: 3300, chapterUsd: 20, chapterTwd: 650 })
 })
 
@@ -41,7 +41,7 @@ test('cart items are priced by their volume', () => {
 
 test('cart total adds each chapter at its own price in both currencies and ignores unpriced ones', () => {
   const ids = [
-    chapterItemId('sisdt', 'quantum-safe-cyber-defense', 1),
+    chapterItemId('sisdt', 'quantum-safe-cyber-defense', 3),
     chapterItemId('sisdt', 'quantum-safe-cyber-defense', 2),
     chapterItemId('lnmri', 'agentic-generative-ai-intelligent-automation', 4),
     chapterItemId('sisdt', 'not-for-sale', 1),

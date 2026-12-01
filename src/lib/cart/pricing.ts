@@ -31,6 +31,12 @@ export type VolumePrice = {
   chapterUsd: number
   /** One chapter, NT$ (charged through NewebPay). */
   chapterTwd: number
+  /**
+   * Chapters anyone may download without paying (publisher, December 2026:
+   * chapter 1 of Quantum-Safe Cyber Defense, as a sample). They are never
+   * sold: itemPrice() is null for them and checkout drops them from a cart.
+   */
+  freeChapters?: number[]
 }
 
 /** A price in both currencies. */
@@ -38,7 +44,7 @@ export type Money = { usd: number; twd: number }
 
 /** Keyed by `<series slug>/<volume slug>`. A volume not listed here is not for sale yet. */
 export const VOLUME_PRICES: Record<string, VolumePrice> = {
-  'sisdt/quantum-safe-cyber-defense': { bookUsd: 120, bookTwd: 4000, chapterUsd: 25, chapterTwd: 800 },
+  'sisdt/quantum-safe-cyber-defense': { bookUsd: 120, bookTwd: 4000, chapterUsd: 25, chapterTwd: 800, freeChapters: [1] },
   'lnmri/agentic-generative-ai-intelligent-automation': { bookUsd: 100, bookTwd: 3300, chapterUsd: 20, chapterTwd: 650 },
 }
 
@@ -59,12 +65,23 @@ export const isBookItemId = (itemId: string) => itemId.split('/')[2] === BOOK_IT
 /** `<series>/<volume>` of any item id: chapters and their book share it. */
 export const volumeKeyOf = (itemId: string) => itemId.split('/').slice(0, 2).join('/')
 
+/** True for a chapter its volume gives away (VolumePrice.freeChapters). */
+export function isFreeItem(itemId: string): boolean {
+  const [series, volume, part] = itemId.split('/')
+  const n = Number(part)
+  return Number.isInteger(n) && !!volumePrice(series ?? '', volume ?? '')?.freeChapters?.includes(n)
+}
+
+/** True when chapter `n` of a volume is free. */
+export const isFreeChapter = (seriesSlug: string, volumeSlug: string, n: number) => isFreeItem(chapterItemId(seriesSlug, volumeSlug, n))
+
 /** Price of a cart item (a chapter or a whole book) in both currencies; null when its volume has no price. */
 export function itemPrice(itemId: string): Money | null {
   const [series, volume, part] = itemId.split('/')
   const p = volumePrice(series ?? '', volume ?? '')
   if (!p) return null
   if (part === BOOK_ITEM) return { usd: p.bookUsd, twd: p.bookTwd }
+  if (isFreeItem(itemId)) return null
   return /^\d{1,3}$/.test(part ?? '') ? { usd: p.chapterUsd, twd: p.chapterTwd } : null
 }
 

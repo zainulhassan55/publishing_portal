@@ -20,6 +20,9 @@ export function CartView() {
         <Link href="/series" style={{ fontWeight: 600 }}>
           Browse the book series →
         </Link>
+        <p style={{ margin: '14px 0 0', fontSize: 14.5 }}>
+          Bought something already? Your downloads are under <Link href="/purchases">My purchases</Link>.
+        </p>
       </div>
     )
   }
@@ -61,6 +64,9 @@ export function CartView() {
             </li>
           ))}
         </ul>
+        <p style={{ margin: '12px 0 0', fontSize: 14, color: 'var(--muted,#505C68)' }}>
+          Files you have already bought are under <Link href="/purchases">My purchases</Link>.
+        </p>
         <p style={{ margin: '16px 0 0' }}>
           <Link href="/series" style={{ fontSize: 15 }}>
             ← Continue browsing

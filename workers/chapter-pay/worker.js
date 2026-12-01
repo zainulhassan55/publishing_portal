@@ -287,7 +287,8 @@ async function sendConfirmation(env, o) {
     + '<h2 style="color:#0A685C">Thank you for your order</h2><p>Dear ' + esc(o.buyer.firstName + ' ' + o.buyer.lastName) + ',</p>'
     + '<p>Your payment for order <b>' + esc(o.orderNo) + '</b> has been received.</p><table style="border-collapse:collapse;font-size:14px">' + rows
     + '<tr><td style="padding-top:8px"><b>Total</b></td><td style="text-align:right;padding-top:8px"><b>' + paidText(o) + '</b></td></tr></table>'
-    + '<p style="font-size:13px;color:#555">Your chapter downloads will be sent to this address. Questions: ' + esc(ORG_EMAIL) + '</p></div>';
+    + '<p style="margin:20px 0"><a href="' + esc(completeUrl(env, o.orderNo, await orderToken(env, o.orderNo), 'success')) + '" style="background:#0C8375;color:#fff;padding:10px 18px;border-radius:3px;text-decoration:none;font-weight:600">Download your files</a></p>'
+    + '<p style="font-size:13px;color:#555">The button opens your order page, where each PDF downloads. Keep this email: the link works any time. Signed in on our website, you also find them under My purchases. Questions: ' + esc(ORG_EMAIL) + '</p></div>';
   let r; try { r = await sendMail(env, o.buyer.email, SHOP_NAME + ' order ' + o.orderNo, body); } catch (e) { r = { error: e.message }; }
   if (r.skipped || r.error) { await env.ORDERS.delete(key); o.emailError = r.error || 'no mail provider'; await putOrder(env, o); return; }
   await env.ORDERS.put(key, JSON.stringify({ at: new Date().toISOString(), result: 'sent' }));

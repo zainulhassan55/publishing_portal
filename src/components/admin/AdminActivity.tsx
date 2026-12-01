@@ -34,6 +34,7 @@ const ACTION_LABEL: Record<string, string> = {
   'volume.changed': 'Book volume change',
   'chapter.changed': 'Book chapter change',
   'order.deleted': 'Chapter order deleted',
+  'sale_file.uploaded': 'Shop PDF uploaded',
 }
 
 const TARGET_LABEL: Record<string, string> = {
@@ -42,6 +43,7 @@ const TARGET_LABEL: Record<string, string> = {
   article: 'Article',
   cfp_proposal: 'Call',
   chapter_order: 'Order',
+  sale_file: 'Shop file',
 }
 
 const summarise = (value: unknown): string => {

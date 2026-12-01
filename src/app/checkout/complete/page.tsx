@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ClearCartOnPaid } from '@/components/cart/ClearCartOnPaid'
+import { OrderDownloads } from '@/components/cart/OrderDownloads'
 import { ShopShell } from '@/components/cart/ShopShell'
 import { formatTwd, formatUsd, isBookItemId } from '@/lib/cart/pricing'
 import { getPaymentStatus, type PaidState } from '@/lib/pay/server'
@@ -9,7 +10,7 @@ export const metadata: Metadata = { title: 'Order status', robots: { index: fals
 export const dynamic = 'force-dynamic'
 
 const COPY: Record<PaidState | 'unknown', { title: string; tone: string; text: string }> = {
-  success: { title: 'Thank you — your payment has been received.', tone: '#14532d', text: 'A confirmation has been emailed to you. Your chapter downloads will be sent to the same address.' },
+  success: { title: 'Thank you — your payment has been received.', tone: '#14532d', text: 'Your files are ready below. A confirmation with a link back to this page has been emailed to you, and they are always under My purchases.' },
   pending: { title: 'Payment code issued — not yet paid.', tone: '#7a5a12', text: 'Please complete the payment before the deadline shown on the payment page. Your order is confirmed by email once it clears.' },
   open: { title: 'We have not received your payment yet.', tone: '#44506a', text: 'If you left the payment page, nothing was charged. Your cart is still saved.' },
   fail: { title: 'The payment was not completed.', tone: '#7f1d1d', text: 'No charge was made. You can try again from your cart.' },
@@ -53,6 +54,14 @@ export default async function CheckoutCompletePage({ searchParams }: { searchPar
             Order <strong>{status.orderNo}</strong> · {itemsLine(status.itemIds)} · <strong>{status.gateway === 'newebpay' && status.totalTwd ? formatTwd(status.totalTwd) : formatUsd(status.totalUsd)}</strong>
             {status.email ? <> · {status.email}</> : null}
           </p>
+        ) : null}
+        {status?.state === 'success' ? (
+          <div style={{ margin: '0 0 24px' }}>
+            <OrderDownloads orderNo={status.orderNo} itemIds={status.itemIds} token={t} />
+            <p style={{ margin: '10px 0 0', fontSize: 13.5, color: 'var(--muted,#505C68)' }}>
+              Each download link is made fresh when you click it. Come back any time from the email or from <Link href="/purchases">My purchases</Link>.
+            </p>
+          </div>
         ) : null}
         <Link href={status?.state === 'success' ? '/series' : '/cart'} style={{ display: 'inline-block', border: '1px solid var(--accent,#0C8375)', color: 'var(--accent-dark,#0A685C)', padding: '10px 18px', borderRadius: 3, fontSize: 15, fontWeight: 600, textDecoration: 'none' }}>
           {status?.state === 'success' ? 'Browse more books' : 'Back to cart'}

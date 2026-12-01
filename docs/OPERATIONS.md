@@ -228,6 +228,28 @@ in `pm2 logs ngiq-portal`. `state-mismatch` or `no-or-expired-flow-cookie`
 means the reader took more than 10 minutes or switched browsers. `token-exchange`
 usually means a wrong client secret or a redirect URI that doesn't match step 2.
 
+### Shop files: what buyers download
+
+The PDFs the shop delivers are uploaded under **Admin → Chapter orders → Files
+for sale** (`/admin/orders/files`). There is one file per item: each priced
+volume's full book and every chapter. They are stored privately in the
+publications bucket at `sales/<series>/<volume>/book.pdf` and
+`chapter-<n>.pdf`.
+
+- **Free chapters.** A chapter listed in `freeChapters` in
+  `src/lib/cart/pricing.ts` (chapter 1 of Quantum-Safe Cyber Defense) is
+  public on the book page as soon as its file is uploaded. It is never sold.
+- **Paid files.** These are reached only through `/api/shop/download`. It
+  checks that the order is paid and contains the item, using either the
+  order's token or the signed-in buyer who placed it. It then redirects to a
+  storage link that is valid for five minutes.
+- **Where buyers find them.** On the order-complete page, through the
+  "Download your files" button in the confirmation email (from the Worker),
+  and under My purchases (`/purchases`).
+
+If a buyer reports "not ready to download yet", that item's file is missing
+from Files for sale.
+
 ## 5. Publishing pipeline: harvest
 
 The harvest runs from a CloudPanel cron, every 15 minutes:
