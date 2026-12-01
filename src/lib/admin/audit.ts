@@ -32,6 +32,7 @@ export type AuditAction =
   | 'volume.changed'
   | 'chapter.changed'
   | 'order.deleted'
+  | 'sale_file.uploaded'
 
 export type AuditEntry = {
   actor: SessionUser
@@ -48,6 +49,7 @@ export type AuditEntry = {
     | 'book_volume'
     | 'book_chapter'
     | 'chapter_order'
+    | 'sale_file'
   targetId: string | number
   before?: unknown
   after?: unknown

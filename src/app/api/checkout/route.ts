@@ -1,7 +1,7 @@
 import { enforceRateLimit, handler, jsonError, jsonOk, readJson } from '@/lib/api'
 import { captchaGate } from '@/lib/captcha'
 import { countryName, normalizeCheckout, validateCheckout } from '@/lib/cart/checkout-fields'
-import { isBookItemId, itemPrice, volumeKeyOf } from '@/lib/cart/pricing'
+import { isBookItemId, isFreeItem, itemPrice, volumeKeyOf } from '@/lib/cart/pricing'
 import { createPaymentOrder, paymentsConfigured } from '@/lib/pay/server'
 import { orderAccount, requireBuyer } from '@/lib/shop/buyer'
 import { ValidationError } from '@/lib/validate'
@@ -46,6 +46,8 @@ export const POST = handler(async (request) => {
   const parsed = (Array.isArray(body.items) ? body.items : [])
     .map((i) => ({ id: s(i.id, 170), title: s(i.title, 400), volumeTitle: s(i.volumeTitle, 300), seriesCode: s(i.seriesCode, 20) }))
     .filter((i) => ITEM_ID.test(i.id))
+    // A free chapter (e.g. a sample chapter 1) is downloaded from the book page, never sold.
+    .filter((i) => !isFreeItem(i.id))
   // A whole book already includes its chapters: never charge for both.
   const books = new Set(parsed.filter((i) => isBookItemId(i.id)).map((i) => volumeKeyOf(i.id)))
   const items = parsed

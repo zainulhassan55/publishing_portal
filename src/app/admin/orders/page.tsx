@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { OrdersTable } from '@/components/admin/OrdersTable'
 import { requireAdminPage } from '@/lib/admin/guard'
 import { formatTwd, formatUsd } from '@/lib/cart/pricing'
@@ -37,6 +38,9 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
   return (
     <section>
       <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: 28, margin: '8px 0 6px' }}>Chapter orders</h1>
+      <p style={{ margin: '0 0 10px', fontSize: 14 }}>
+        <Link href="/admin/orders/files">Files for sale →</Link> <span style={muted}>the PDFs buyers download, and the free chapter</span>
+      </p>
       {deleted && /^[\w-]{1,30}$/.test(deleted) ? (
         <p role="status" style={{ background: '#E8F6EE', color: '#14532D', padding: '10px 14px', borderRadius: 4, fontSize: 14 }}>
           Order <strong>{deleted}</strong> was deleted. The deletion is recorded under Admin → Activity.

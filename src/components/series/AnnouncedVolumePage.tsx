@@ -6,7 +6,7 @@ import type { Publication } from '@/lib/publication'
 import { mastheadFor } from '@/lib/publication'
 import { doiUrl, siteName } from '@/lib/site'
 import { AddToCartButton } from '@/components/cart/AddToCartButton'
-import { bookItemId, chapterItemId, formatTwd, formatUsd, volumePrice } from '@/lib/cart/pricing'
+import { bookItemId, chapterItemId, formatTwd, formatUsd, isFreeChapter, volumePrice } from '@/lib/cart/pricing'
 import type { Series, SeriesVolume } from '@/types/publishing'
 
 const body = { margin: '0 0 14px', fontSize: 16, lineHeight: 1.7, color: 'var(--ink-2,#1F2A36)' } as const
@@ -61,6 +61,8 @@ export function AnnouncedVolumePage({ series, pub, volume: v }: { series: Series
   // like IGI Global's table of contents: the chapter on the left, price and
   // "Add to cart" on the right. An authored book's chapters are by its authors.
   const volumeHref = `/series/${series.slug}/volumes/${v.slug}`
+  // A free sample chapter (VolumePrice.freeChapters) has a download button instead of a price.
+  const paidChapters = v.contents.filter((_, i) => !isFreeChapter(series.slug, v.slug, i + 1)).length
   const contents = v.contents.length ? (
     <ol className="av-toc" style={{ margin: 0, padding: 0, listStyle: 'none' }}>
       {v.contents.map((c, i) => (
@@ -71,7 +73,18 @@ export function AnnouncedVolumePage({ series, pub, volume: v }: { series: Series
             {authored ? <span style={{ fontSize: 14.5, fontWeight: 700, color: 'var(--accent-dark,#0A685C)' }}>{v.editors.map((e) => e.name).join(', ')}</span> : null}
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 }}>
-            {price ? (
+            {price && isFreeChapter(series.slug, v.slug, i + 1) ? (
+              <>
+                <span style={{ fontSize: 13.5, color: 'var(--muted,#505C68)' }}>Free sample chapter</span>
+                <span style={{ fontSize: 19, fontWeight: 700, color: 'var(--accent-dark,#0A685C)' }}>Free</span>
+                <a href={`${volumeHref}/chapters/${i + 1}/pdf`} target="_blank" rel="noopener" style={{ display: 'inline-block', marginTop: 4, background: 'var(--accent,#0C8375)', color: '#fff', padding: '9px 16px', borderRadius: 3, fontSize: 14.5, fontWeight: 600, textDecoration: 'none' }}>
+                  Read PDF
+                </a>
+                <a href={`${volumeHref}/chapters/${i + 1}/pdf?download=1`} style={{ fontSize: 13.5 }}>
+                  Download
+                </a>
+              </>
+            ) : price ? (
               <>
                 <span style={{ fontSize: 13.5, color: 'var(--muted,#505C68)' }}>Download this chapter</span>
                 <span style={{ fontSize: 19, fontWeight: 700, color: 'var(--ink,#101B27)' }}>{formatUsd(price.chapterUsd)}</span>
@@ -208,7 +221,7 @@ export function AnnouncedVolumePage({ series, pub, volume: v }: { series: Series
                   All {v.contents.length} chapters · <strong style={strong}>{formatUsd(price.bookUsd)}</strong> · <strong style={strong}>{formatTwd(price.bookTwd)}</strong>
                   <span style={{ color: 'var(--muted,#505C68)' }}>
                     {' '}
-                    (chapters bought separately: {formatUsd(price.chapterUsd * v.contents.length)} · {formatTwd(price.chapterTwd * v.contents.length)})
+                    (the {paidChapters} paid chapters bought separately: {formatUsd(price.chapterUsd * paidChapters)} · {formatTwd(price.chapterTwd * paidChapters)})
                   </span>
                 </span>
               </div>
