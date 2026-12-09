@@ -2,6 +2,7 @@ import { cookies } from 'next/headers'
 import { handler, enforceRateLimit, jsonError, jsonOk, readJson } from '@/lib/api'
 import { PORTAL_SESSION_COOKIE, readSession, touchSession, type PortalSession } from '@/lib/auth/portal-session'
 import { originAllowed } from '@/lib/auth/csrf'
+import { requireMember } from '@/lib/auth/require'
 import { fetchOjsIdentity } from '@/lib/auth/ojs-login'
 import { fetchRolesForm, postRoles, type RolesJournal } from '@/lib/auth/ojs-roles'
 import { ojsBaseUrl } from '@/lib/ojs/config'
@@ -18,6 +19,11 @@ export const dynamic = 'force-dynamic'
  * OJS would otherwise end them.
  */
 
+/**
+ * The member's portal session, which carries the OJS session id the relay
+ * needs. `requireMember()` runs first in each handler, so this only ever
+ * reads a session that is already known to be live.
+ */
 const sessionFor = async (): Promise<{ token: string; session: PortalSession } | null> => {
   const token = (await cookies()).get(PORTAL_SESSION_COOKIE)?.value
   const session = token ? await readSession(token) : null
@@ -33,6 +39,8 @@ const view = (journals: RolesJournal[]) => ({
 
 export const GET = handler(async (request) => {
   if (!ojsBaseUrl) return unavailable()
+  const member = await requireMember()
+  if (member instanceof Response) return member
   const current = await sessionFor()
   if (!current) return signedOut()
 
@@ -47,6 +55,8 @@ export const POST = handler(async (request) => {
   // the session cookie is refused even though SameSite=Lax already blocks most.
   if (!originAllowed(request, process.env.NEXT_PUBLIC_SITE_URL)) return jsonError('forbidden', 403)
   enforceRateLimit(request, 'profile-journals', 10)
+  const member = await requireMember()
+  if (member instanceof Response) return member
 
   const current = await sessionFor()
   if (!current) return signedOut()
