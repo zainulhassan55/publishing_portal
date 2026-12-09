@@ -2,6 +2,8 @@ import Image from 'next/image'
 import Link from 'next/link'
 import type { Affiliation } from '@/types/content'
 import { JournalMasthead, type JournalMastheadProps, type MastheadGroup } from './JournalMasthead'
+import { CitePanel } from '@/components/series/CitePanel'
+import type { CitationFormat } from '@/lib/citation'
 
 export type HomeArticle = {
   id: string
@@ -40,6 +42,8 @@ export type JournalHomeProps = {
   boardHref: string
   cta: { title: string; text: string; label: string; href: string; secondary: { label: string; href: string } }
   groups: MastheadGroup[]
+  /** "Cite this journal" (or magazine, or series), built on the server; see src/lib/periodical-citation.ts. */
+  cite?: { heading: string; citations: Record<CitationFormat, string>; filename: string }
 }
 
 const h2 = { margin: 0, fontFamily: 'var(--font-serif)', fontSize: 24, fontWeight: 600, color: 'var(--ink,#101B27)' } as const
@@ -49,7 +53,7 @@ const head = { display: 'flex', alignItems: 'baseline', justifyContent: 'space-b
 /** Editors shown in the sidebar before linking out to the full board. */
 const PREVIEW_EDITORS = 2
 
-export function JournalHome({ masthead, topics, aimsHref, listTitle, listHref, items, emptyText, editorsLabel, editors, editorsNote, affiliations, boardHref, cta, groups }: JournalHomeProps) {
+export function JournalHome({ masthead, topics, aimsHref, listTitle, listHref, items, emptyText, editorsLabel, editors, editorsNote, affiliations, boardHref, cta, groups, cite }: JournalHomeProps) {
   const label = masthead.kind === 'journal' ? 'Journal information' : 'Series information'
 
   return (
@@ -122,6 +126,12 @@ export function JournalHome({ masthead, topics, aimsHref, listTitle, listHref, i
               <p style={{ margin: '16px 0 0', fontSize: 15, lineHeight: 1.65, color: 'var(--ink-3,#3C4854)', maxWidth: '68ch' }}>{emptyText}</p>
             ) : null}
           </section>
+          ) : null}
+          {cite ? (
+            <section aria-labelledby="cite-h" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <h2 id="cite-h" style={{ margin: 0, fontFamily: 'var(--font-serif)', fontSize: 24, fontWeight: 600, color: 'var(--ink,#101B27)' }}>{cite.heading}</h2>
+              <CitePanel citations={cite.citations} filename={cite.filename} />
+            </section>
           ) : null}
         </div>
 
