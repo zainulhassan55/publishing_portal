@@ -1,6 +1,6 @@
 import { requireAdminPage } from '@/lib/admin/guard'
 import { AdminSubmissions } from '@/components/admin/AdminSubmissions'
-import { journalCode, journals } from '@/data/registry'
+import { allJournals as journals, journalCode } from '@/data/registry'
 
 export const dynamic = 'force-dynamic'
 

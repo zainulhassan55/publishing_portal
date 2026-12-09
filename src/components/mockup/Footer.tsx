@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
+import { magazines } from '@/data/registry'
 import { operatorLine } from '@/lib/site'
 
 const COLUMNS: { label: string; links: [string, string][] }[] = [
@@ -7,7 +8,7 @@ const COLUMNS: { label: string; links: [string, string][] }[] = [
     label: 'Publishing',
     links: [
       ['Journals', '/journals'],
-      ['Magazines', '/magazines'],
+      ...(magazines.length ? ([['Magazines', '/magazines']] as [string, string][]) : []),
       ['Book series', '/series'],
     ],
   },

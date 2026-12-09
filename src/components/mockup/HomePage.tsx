@@ -9,6 +9,7 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { PublicationCard, type PublicationCardData } from '@/components/content/PublicationCard'
+import { magazines } from '@/data/registry'
 import { usePrefersReducedMotion } from '@/lib/hooks/client-state'
 
 export type HomeArticle = {
@@ -200,7 +201,7 @@ export function HomePage({ hero, audiences, publications, articles, about, polic
           <h2 style={h2}>Our publications</h2>
           <span style={{ display: 'flex', gap: 18, fontSize: 14, whiteSpace: 'nowrap' }}>
             <Link href="/journals">All journals</Link>
-            <Link href="/magazines">All magazines</Link>
+            {magazines.length ? <Link href="/magazines">All magazines</Link> : null}
             <Link href="/series">All book series</Link>
           </span>
         </div>

@@ -185,6 +185,7 @@ cp scripts/migrate.ts scripts/harvest.ts scripts/env.ts "$STAGE/scripts/"
 # script needs a line here too.
 mkdir -p "$STAGE/src/lib/ojs"
 cp src/lib/ojs/contexts.ts "$STAGE/src/lib/ojs/contexts.ts"
+cp src/lib/ojs/galleys.ts "$STAGE/src/lib/ojs/galleys.ts"
 # The cron wrapper ships alongside so the server-side install is a copy from
 # the live release (docs/GO-LIVE.md B10), not a download.
 mkdir -p "$STAGE/deploy"

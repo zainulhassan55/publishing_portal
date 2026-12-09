@@ -34,7 +34,10 @@ const topics = [
   'Applications in industry, transportation and sustainability',
 ]
 
-/** Editorial board as supplied by the publisher ("Updated EB", November 2026), in the publisher's order. */
+/**
+ * Editorial board as supplied by the publisher ("Updated EB", November 2026), in the
+ * publisher's order, then RETA's editors, moved here when RETA was hidden (December 2026).
+ */
 const editors = [
   { name: 'Amiya Nayak', affiliation: 'University of Ottawa, Canada' },
   { name: 'Bharat S. Rawal', affiliation: 'Grambling State University, Grambling, LA, USA' },
@@ -43,6 +46,15 @@ const editors = [
   { name: 'Joko Minardi', affiliation: 'Universitas Islam Nahdlatul Ulama Jepara, Indonesia' },
   { name: 'Priyanka Chaurasia', affiliation: 'University of Ulster, UK' },
   { name: 'Marjan Kuchaki Rafsanjani', affiliation: 'Shahid Bahonar University of Kerman, Kerman, Iran' },
+  // From RETA (December 2026).
+  { name: 'Mu-Yen Chen', affiliation: 'National Cheng Kung University, Tainan, Taiwan' },
+  { name: 'Chunjia Han', affiliation: 'Birkbeck, University of London, UK' },
+  { name: 'Chi-Wen Lung', affiliation: 'Asia University, Taiwan' },
+  { name: 'Ramakrishnan Raman', affiliation: 'Symbiosis International (Deemed University), Pune, India' },
+  { name: 'Sunneng Sandino Berutu', affiliation: 'Universitas Duta Bangsa Surakarta, Indonesia' },
+  { name: 'Subhra Mazumdar', affiliation: 'Indian Institute of Technology Indore, India' },
+  { name: 'Afu Ichsan Pradana', affiliation: 'Duta Bangsa University, Indonesia' },
+  { name: 'Sugam Sharma', affiliation: 'Iowa State University SUF/eLegalls ai, USA' },
 ]
 
 export const ticrDetail: JournalDetail = {

@@ -9,6 +9,7 @@ import { dtcrDetail } from './magazines/dtcr'
 import { sisdt } from './series/sisdt'
 import { lnmri } from './series/lnmri'
 import { subjectFor } from './subjects'
+import { isHiddenTitle } from './hidden-titles'
 import { currentSlug } from '@/lib/ojs/contexts'
 import { currentSeriesSlug } from '@/lib/books/series-slugs'
 
@@ -17,10 +18,18 @@ import { currentSeriesSlug } from '@/lib/books/series-slugs'
  * routes, sitemap, search index, nav menus — derives from these arrays, so adding
  * a journal or series is one import plus one entry.
  */
-export const journals: JournalDetail[] = [ticrDetail, jdmieDetail, tqcisDetail, jaaiseDetail, retaDetail, dtcrDetail]
+export const allJournals: JournalDetail[] = [ticrDetail, jdmieDetail, tqcisDetail, jaaiseDetail, retaDetail, dtcrDetail]
+
+/**
+ * The titles the public site shows: everything but the ones hidden for now
+ * (src/data/hidden-titles.ts). Account, dashboard and admin code uses
+ * `allJournals`, because OJS still hosts the hidden ones; lookups by slug
+ * (getJournal) find them too, so an old article or submission still resolves.
+ */
+export const journals: JournalDetail[] = allJournals.filter((j) => !isHiddenTitle(j.slug))
 
 /*
- * `journals` is every title OJS hosts, magazines included: a magazine has
+ * `allJournals` is every title OJS hosts, magazines included: a magazine has
  * articles, issues and submissions exactly like a journal, so article, account
  * and submission code reads this one list. Pages that present the portfolio
  * split it with the two lists below, and link through `periodicalBase`.
@@ -37,7 +46,10 @@ export const magazineSlugs = magazines.map((m) => m.slug)
 
 export const journalSlugs = journals.map((j) => j.slug)
 
-const journalBySlug = new Map(journals.map((j) => [j.slug, j]))
+/** Every OJS-hosted title's slug, hidden ones included. */
+export const allJournalSlugs = allJournals.map((j) => j.slug)
+
+const journalBySlug = new Map(allJournals.map((j) => [j.slug, j]))
 
 /** A journal or magazine by slug, in any case. A pre-rename slug (`ijic`) finds the renamed title. */
 export const getJournal = (slug: string): JournalDetail | undefined => journalBySlug.get(currentSlug(slug))

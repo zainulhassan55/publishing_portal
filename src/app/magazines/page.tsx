@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { redirect } from 'next/navigation'
 import { PublicationCard } from '@/components/content/PublicationCard'
 import { magazines, periodicalBase } from '@/data/registry'
 import { withSharing } from '@/lib/metadata'
@@ -13,6 +14,8 @@ export const metadata: Metadata = withSharing({
 })
 
 export default function MagazinesIndex() {
+  // Every magazine hidden for now (src/data/hidden-titles.ts): nothing to list.
+  if (magazines.length === 0) redirect('/journals')
   const cards = publicationCards().magazines
   return (
     <div id="main-content" style={{ maxWidth: 1280, margin: '0 auto', padding: '20px var(--shell-pad) 0' }}>

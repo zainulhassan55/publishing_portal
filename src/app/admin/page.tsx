@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { query } from '@/lib/db'
 import { databaseConfigured } from '@/lib/db'
 import { requireAdminPage } from '@/lib/admin/guard'
-import { journals } from '@/data/registry'
+import { allJournals as journals } from '@/data/registry'
 import { readHarvest } from '@/lib/ojs/harvest-cache'
 
 export const dynamic = 'force-dynamic'

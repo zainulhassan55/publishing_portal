@@ -1,7 +1,7 @@
 import { handler, jsonError, jsonOk, readJson } from '@/lib/api'
 import { execute, query } from '@/lib/db'
 import { getSession } from '@/lib/auth/session'
-import { journalSlugs } from '@/data/registry'
+import { allJournalSlugs as journalSlugs } from '@/data/registry'
 import { Validator } from '@/lib/validate'
 
 export const dynamic = 'force-dynamic'
