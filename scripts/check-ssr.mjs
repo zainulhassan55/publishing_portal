@@ -29,13 +29,14 @@ const checks = [
     must: ['double-blind', 'Peer review and ethics'],
   },
   { path: '/series/sisdt', must: ['Studies in Intelligent Systems and Digital Technologies', 'Series editor'] },
-  { path: '/journals/reta', must: ['Reviews in Emerging Technology and Applications', 'Not yet assigned', 'does not accept standalone original experimental papers'] },
-  { path: '/journals/reta/aims-scope', must: ['meta-analyses', 'Bibliometric reviews', 'Computing, AI'] },
+  // RETA and DTCR are hidden for now (src/data/hidden-titles.ts) and redirect;
+  // their editors moved to TICR and TQCIS. Restore their checks when they return.
+  { path: '/journals/ticr/editorial-board', must: ['Amiya Nayak', 'Mu-Yen Chen', 'Sugam Sharma'] },
+  { path: '/journals/tqcis/editorial-board', must: ['Konstantinos E. Psannis', 'Shingo Yamaguchi', 'Nitin Auluck'] },
   { path: '/journals/jdmie', must: ['Journal of Digital Management and Intelligent Enterprises', 'JDMIE'] },
   { path: '/journals/tqcis', must: ['Transactions on Quantum Computing and Information Security', 'TQCIS'] },
   { path: '/journals/jaaise', must: ['JAAISE'] },
   { path: '/series/lnmri', must: ['Lecture Notes in Multidisciplinary Research and Innovation', 'LNMRI'] },
-  { path: '/magazines/dtcr', must: ['Digital Trust', 'Cyber Resilience Magazine', 'DTCR'] },
   { path: '/policies', must: ['Publication ethics', 'Generative AI policy'] },
   { path: '/authors', must: ['Research Article', 'Short Communication'] },
   { path: '/about', must: ['NextGenIQ Press'] },
