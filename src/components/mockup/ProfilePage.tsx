@@ -12,6 +12,8 @@
  * - name/email/password are OJS-owned: the inputs render as in the mockup, but
  *   Save persists only the prefs, and a quiet note under the fields says where
  *   those are actually managed, so Save is never a silent lie;
+ * - "My journals" (ProfileJournals) joins further journals in OJS and saves
+ *   on its own, outside the Save bar;
  * - Sign out posts to /api/auth/sign-out; not signed in → sign-in prompt.
  */
 
@@ -20,6 +22,7 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { useSession } from '@/components/auth/SessionProvider'
 import { ojsUrl } from '@/lib/ojs/config'
+import { ProfileJournals } from './ProfileJournals'
 
 export type ProfileJournalRef = { slug: string; code: string; title: string }
 
@@ -199,6 +202,7 @@ export function ProfilePage({ journals }: { journals: ProfileJournalRef[] }) {
   const navItems = [
     ['#personal', 'Personal details'],
     ['#affiliation', 'Affiliation and ORCID'],
+    ['#journals', 'My journals'],
     ['#interests', 'Research interests'],
     ['#notifications', 'Notifications'],
     ['#security', 'Password and security'],
@@ -397,6 +401,8 @@ export function ProfilePage({ journals }: { journals: ProfileJournalRef[] }) {
               </div>
             </div>
           </section>
+
+          <ProfileJournals />
 
           <section id="interests" style={{ scrollMarginTop: 20, background: 'var(--surface,#fff)', border: '1px solid var(--line,#DCE1E6)', borderRadius: 3 }}>
             <div style={{ padding: '16px 24px', borderBottom: '1px solid var(--line,#DCE1E6)' }}>

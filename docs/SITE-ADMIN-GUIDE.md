@@ -189,7 +189,11 @@ you can only give a role to an account that exists.
    https://www.nextgeniqpress.com/ojs/index.php/ijdh/management/settings/access
    ```
 
-3. Open the **Users** tab and search for the person by name or email
+3. Open the **Users** tab and search for the person by name or email.
+   **Tick the checkbox under the search box** (users without a role here)
+   before you press Search. Without it the list shows only people who
+   already belong to *this* journal, so anyone registered through another
+   journal — a JDMIE reviewer you now want in TQCIS — will not appear.
 
 4. Click their name, then **Edit User**
 
@@ -289,6 +293,30 @@ rest combined.
    users. An unaccepted invitation grants nothing. Cancel it and use Edit User
    instead.
 4. **Does the account exist at all?** If not, create it — section 6.
+
+### "The selected email address is already in use by another user"
+
+An editor sees this under **Add Reviewer → Create New Reviewer** when the
+person already reviews (or holds any role) in another journal. There is one
+account per person across the whole press, and only the roles are per
+journal, so OJS refuses to make a second account with the same email.
+**Do not change the email to get round it** — that splits the person into
+two accounts.
+
+The quickest fix is the person's own: on the portal, **My profile → My
+journals**, tick **Reviewer** under the journal and choose **Join**. That
+works for any role the journal allows people to choose for themselves.
+
+Otherwise, give the existing account a role in this journal yourself:
+
+1. A Journal Manager of the journal (or you) follows section 6, ticking the
+   checkbox in step 3 so the search covers people from other journals, and
+   ticks **Reviewer**. Check the start date is today.
+2. The editor goes back to **Add Reviewer** on the manuscript. The person is
+   now in the reviewer list — select them as normal.
+
+**Enroll Existing User** inside Add Reviewer does *not* solve this: it only
+searches people who already have some role in this journal.
 
 ### Somebody cannot sign in at all
 
