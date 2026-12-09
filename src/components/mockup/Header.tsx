@@ -63,15 +63,20 @@ const NAV: NavEntry[] = [
     key: 'journals',
     children: [...journalsOnly.map((j) => ({ label: `${j.title} (${journalCode(j)})`, href: periodicalBase(j.slug), children: journalFlyout(j.slug) })), { label: 'All journals', href: '/journals' }],
   },
-  {
-    label: 'Magazines',
-    href: '/magazines',
-    key: 'magazines',
-    children: [
-      ...magazines.map((m) => ({ label: `${m.title} (${journalCode(m)})`, href: periodicalBase(m.slug), children: magazineFlyout(m.slug) })),
-      { label: 'All magazines', href: '/magazines' },
-    ],
-  },
+  // No Magazines menu while no magazine is shown (src/data/hidden-titles.ts).
+  ...(magazines.length
+    ? [
+        {
+          label: 'Magazines',
+          href: '/magazines',
+          key: 'magazines',
+          children: [
+            ...magazines.map((m) => ({ label: `${m.title} (${journalCode(m)})`, href: periodicalBase(m.slug), children: magazineFlyout(m.slug) })),
+            { label: 'All magazines', href: '/magazines' },
+          ],
+        },
+      ]
+    : []),
   {
     label: 'Book series',
     href: '/series',

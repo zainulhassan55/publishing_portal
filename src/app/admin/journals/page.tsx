@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { requireAdminPage } from '@/lib/admin/guard'
-import { journalCode, journals, periodicalBase } from '@/data/registry'
+import { allJournals as journals, journalCode, periodicalBase } from '@/data/registry'
 import { ojsEditorialUrl, ojsHandoffUrl, ojsUrl } from '@/lib/ojs/config'
 import { ojsContext } from '@/lib/ojs/contexts'
 

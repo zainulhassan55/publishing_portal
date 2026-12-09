@@ -296,6 +296,29 @@ Set an uptime monitor, such as UptimeRobot, to watch `/api/health` for a
 | Diagnose the integration | `npm run spike` with `OJS_BASE_URL` set (see [LOCAL-DEV.md](LOCAL-DEV.md)) |
 | After an OJS upgrade | See [DEVELOPMENT.md](DEVELOPMENT.md#upgrade-ojs), then check `ojsDatabase` in `/api/health` |
 
+### A published article has no PDF on the site
+
+The article page shows its PDF only when the OJS publication has a **galley**:
+the uploaded PDF file. Without one, the page says "The PDF for this article is
+being prepared", and the harvest log (`harvest.log`) reports
+`! <journal> submission <id> is published with no PDF galley`.
+
+A published version cannot be changed in OJS, so the galley is added like this:
+
+1. OJS → the journal → Submissions → the article → **Publication** tab.
+2. Click **Unpublish**. The article leaves the site at the next harvest, which
+   runs every 15 minutes, so work quickly.
+3. **Galleys** → **Add galley**. Set the label to `PDF`, then upload the final
+   typeset PDF and finish the steps.
+4. Click **Publish** again. Keep the same issue and the same date.
+5. Within 15 minutes the harvest picks it up. The article page then shows the
+   PDF viewer and a **Download PDF** button, and Google Scholar gets
+   `citation_pdf_url`.
+
+The harvest takes the galley labelled "PDF". Failing that, it takes the galley
+whose file is a PDF, or the only galley if there is just one
+(`src/lib/ojs/galleys.ts`).
+
 ### Read-only role lookup
 
 The dashboard sorts each person's papers into "As author", "As editor" and "As

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { DashboardPage } from '@/components/mockup/DashboardPage'
-import { journalCode, journals } from '@/data/registry'
+import { allJournals as journals, journalCode } from '@/data/registry'
 import { withSharing } from '@/lib/metadata'
 
 export const metadata: Metadata = withSharing({

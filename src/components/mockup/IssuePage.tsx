@@ -63,7 +63,7 @@ export function IssuePage({ masthead, vol, num, monthYear, sections, count, arch
             <div className="m-full" style={{ display: 'flex', flexDirection: 'column', gap: 8, flex: 1, minWidth: 240 }}>
               <span style={{ fontSize: 12, letterSpacing: '.08em', textTransform: 'uppercase', color: 'var(--muted,#505C68)', fontWeight: 500 }}>Current issue</span>
               <h1 style={{ margin: 0, fontFamily: 'var(--font-serif)', fontSize: 32, fontWeight: 600, color: 'var(--ink,#101B27)' }}>Volume {vol}, Issue {num}</h1>
-              <span style={{ fontSize: 14, color: 'var(--ink-3,#3C4854)' }}>{monthYear} · {count} articles · Published continuously 1 May – 30 June 2026</span>
+              <span style={{ fontSize: 14, color: 'var(--ink-3,#3C4854)' }}>{monthYear} · {count} {count === 1 ? 'article' : 'articles'} · Published continuously</span>
               <div style={{ display: 'flex', gap: 16, fontSize: 14, fontWeight: 500, marginTop: 4 }}>
                 <a href="#archive">Previous issues</a>
                 <Link href="/authors#alerts">Get issue alerts</Link>

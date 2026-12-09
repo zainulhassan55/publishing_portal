@@ -53,6 +53,12 @@ const editors = [
   { name: 'Ivan Cvitić', affiliation: 'University of Zagreb, Croatia' },
   { name: 'Sumana Maiti', affiliation: 'Indian Institute of Technology Bhubaneswar, India' },
   { name: 'Domenico Santaniello', affiliation: 'University of Salerno, Italy' },
+  // From DTCR Magazine, moved here when DTCR was hidden (December 2026). Brij B. Gupta and
+  // Dragan Peraković were on both boards and keep their places above.
+  { name: 'Shingo Yamaguchi', affiliation: 'Yamaguchi University, Japan' },
+  { name: 'Gregorio Martinez Perez', affiliation: 'University of Murcia (UMU), Spain' },
+  { name: 'Nitin Auluck', affiliation: 'Indian Institute of Technology Ropar, India' },
+  { name: 'Akshat Gaurav', affiliation: 'Ronin Institute, USA' },
 ]
 
 export const tqcisDetail: JournalDetail = {

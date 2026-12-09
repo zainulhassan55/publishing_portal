@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next'
+import { HIDDEN_TITLES } from './src/data/hidden-titles'
 
 /**
  * Content-Security-Policy. `unsafe-inline` on style-src is required: the design
@@ -108,6 +109,11 @@ const portfolioRedirects = [
   { source: '/journals/:journal(ijdh|ijds|ijei|ijis|ijmc|ijmr|ijqt|ijse|ticr|jdmie|tqcis|jaaise|reta)/reviewer-guidelines', destination: '/reviewers', permanent: true },
   ...removedJournals.map((slug) => ({ source: `/journals/${slug}/:path*`, destination: '/journals', permanent: true })),
   ...removedJournals.map((slug) => ({ source: `/journals/${slug}`, destination: '/journals', permanent: true })),
+  // Hidden for now (src/data/hidden-titles.ts): temporary, so they can come back.
+  ...Object.entries(HIDDEN_TITLES).flatMap(([slug, section]) => [
+    { source: `/${section}/${slug}`, destination: '/journals', permanent: false },
+    { source: `/${section}/${slug}/:path*`, destination: '/journals', permanent: false },
+  ]),
   { source: '/series/ngiq-lnmr/:path*', destination: '/series/lnmri', permanent: true },
   { source: '/series/ngiq-lnmr', destination: '/series/lnmri', permanent: true },
   ...removedSeries.map((slug) => ({ source: `/series/${slug}/:path*`, destination: '/series', permanent: true })),

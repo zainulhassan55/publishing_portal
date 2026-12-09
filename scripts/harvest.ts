@@ -31,6 +31,7 @@ import { dirname, isAbsolute, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadLocalEnv } from './env.ts'
 import { ojsContext, portalSlug } from '../src/lib/ojs/contexts.ts'
+import { issueNumber, pdfHrefFromGalleys, type OjsGalley } from '../src/lib/ojs/galleys.ts'
 
 loadLocalEnv()
 
@@ -202,7 +203,7 @@ type OjsPublication = {
   authors?: OjsAuthor[]
   sectionId?: number
   issueId?: number
-  galleys?: { urlPublished?: string; label?: string }[]
+  galleys?: OjsGalley[]
 }
 
 type OjsSubmission = {
@@ -264,7 +265,7 @@ for (const slug of JOURNAL_SLUGS) {
     issues.push({
       journalSlug: slug,
       volume: issue.volume ?? 1,
-      number: Number(issue.number ?? 1),
+      number: issueNumber(issue.number),
       year: issue.year ?? new Date(issue.datePublished ?? Date.now()).getUTCFullYear(),
       title: text(issue.title) || undefined,
       publishedIso: issue.datePublished?.slice(0, 10),
@@ -334,6 +335,13 @@ for (const slug of JOURNAL_SLUGS) {
     const published = publication.datePublished?.slice(0, 10) ?? issue?.datePublished?.slice(0, 10)
     if (!published) continue
 
+    const pdfHref = pdfHrefFromGalleys(publication.galleys)
+    if (!pdfHref) {
+      // The article page then says its PDF is being prepared. The fix is in OJS:
+      // the publication needs a galley with the PDF (docs/OPERATIONS.md, section 7).
+      console.warn(`  ! ${slug} submission ${submission.id} is published with no PDF galley (${(publication.galleys ?? []).length} galley(s))`)
+    }
+
     articles.push({
       id: `ojs-${submission.id}`,
       slug: slugify(title),
@@ -350,20 +358,25 @@ for (const slug of JOURNAL_SLUGS) {
       keywords,
       doi: publication.pub_id_doi ?? '',
       volume: issue?.volume ?? 1,
-      issue: Number(issue?.number ?? 1),
+      issue: issueNumber(issue?.number),
       pages: publication.pages || undefined,
       publishedIso: published,
       receivedIso: submission.dateSubmitted?.slice(0, 10),
       access: 'Open access',
       licence: 'CC BY 4.0',
-      // `urlPublished` is OJS's galley *page* (HTML wrapping its own viewer).
-      // The file itself is the same path under /download/, which is what a
-      // PDF link, Google Scholar's citation_pdf_url and the portal's inline
-      // viewer all need.
-      pdfHref: publication.galleys
-        ?.find((g) => /pdf/i.test(g.label ?? ''))
-        ?.urlPublished?.replace('/article/view/', '/article/download/'),
+      // The PDF galley's download address (src/lib/ojs/galleys.ts).
+      pdfHref,
     })
+
+    // The issue's table of contents. Until December 2026 issues were written
+    // with no articles at all, so every current-issue page said "0 articles".
+    if (issue) {
+      const entry = issues.find((i) => i.journalSlug === slug && i.ojsId === issue.id) as { sections: { name: string; articleIds: string[] }[] } | undefined
+      if (entry) {
+        if (entry.sections.length === 0) entry.sections.push({ name: 'Articles', articleIds: [] })
+        entry.sections[0].articleIds.push(`ojs-${submission.id}`)
+      }
+    }
   }
 }
 

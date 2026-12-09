@@ -8,7 +8,7 @@ import { ojsBaseUrl } from '@/lib/ojs/config'
 import { ojsContext } from '@/lib/ojs/contexts'
 import { ojsRolesFor, submissionKey } from '@/lib/ojs/db'
 import { roleFromParticipants, type OjsParticipant, type SubmissionRole } from '@/lib/ojs/submission-role'
-import { journalSlugs } from '@/data/registry'
+import { allJournalSlugs as journalSlugs } from '@/data/registry'
 import type { SubmissionStatus } from '@/types/publishing'
 
 export const dynamic = 'force-dynamic'
