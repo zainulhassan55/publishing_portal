@@ -12,7 +12,9 @@ import { callIsOpen, publishedVolume } from '@/lib/books/volumes'
 import { clampText, formatDate } from '@/lib/format'
 import { VOLUME_FORMATS } from '@/lib/forms/options'
 import { getPublication, mastheadFor } from '@/lib/publication'
-import { doiUrl } from '@/lib/site'
+import { absoluteUrl, doiUrl } from '@/lib/site'
+import { CitePanel } from '@/components/series/CitePanel'
+import { buildBookCitations, buildChapterCitations, yearFrom, type BookCiteInput } from '@/lib/books/citation'
 import { withSharing } from '@/lib/metadata'
 
 /** Rendered on request and cached; the admin volume screen purges it on every change. */
@@ -60,6 +62,19 @@ export default async function VolumePage({ params }: Params) {
   const base = volumeUrl(v)
   const title = v.subtitle ? `${v.title}: ${v.subtitle}` : v.title
   const format = VOLUME_FORMATS.find((f) => f.value === v.format)?.label ?? 'Volume'
+  const authorNames = v.contributors.filter((c) => c.role === 'author').map((c) => c.name)
+  const citeBook: BookCiteInput = {
+    title,
+    people: authorNames.length ? authorNames : v.contributors.filter((c) => c.role === 'editor').map((c) => c.name),
+    role: authorNames.length ? 'authors' : 'editors',
+    year: yearFrom(v.publishedAt),
+    seriesTitle: series.title,
+    volume: v.volumeNumber,
+    isbn: v.isbnOnline ?? v.isbnPrint,
+    doi: v.doi,
+    url: absoluteUrl(base),
+  }
+  const citeName = `${series.code.toLowerCase()}-${v.slug}`
   const facts: [string, string][] = [
     ['Format', format],
     ...(v.volumeNumber ? ([['Volume', String(v.volumeNumber)]] as [string, string][]) : []),
@@ -106,12 +121,17 @@ export default async function VolumePage({ params }: Params) {
             </section>
           ) : null}
 
+          <section style={{ marginBottom: 32 }}>
+            <h2 style={h2}>Cite this book</h2>
+            <CitePanel citations={buildBookCitations(citeBook)} filename={citeName} />
+          </section>
+
           {v.chapters.length ? (
             <section style={{ marginBottom: 32 }}>
               <h2 style={h2}>Chapters</h2>
               <ol style={{ listStyle: 'none', margin: 0, padding: 0 }}>
                 {v.chapters.map((c) => (
-                  <li key={c.id} style={{ padding: '14px 0', borderBottom: '1px solid var(--line,#DCE1E6)', display: 'grid', gridTemplateColumns: '36px minmax(0,1fr)', gap: 12 }}>
+                  <li key={c.id} id={`chapter-${c.seq}`} style={{ scrollMarginTop: 16, padding: '14px 0', borderBottom: '1px solid var(--line,#DCE1E6)', display: 'grid', gridTemplateColumns: '36px minmax(0,1fr)', gap: 12 }}>
                     <span style={{ fontFamily: 'var(--font-mono)', fontSize: 13, color: 'var(--muted,#505C68)', paddingTop: 3 }}>{c.seq}</span>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                       <span style={{ fontFamily: 'var(--font-serif)', fontSize: 18, fontWeight: 600, lineHeight: 1.35 }}>{c.title}</span>
@@ -127,6 +147,18 @@ export default async function VolumePage({ params }: Params) {
                           <p style={{ margin: '6px 0 0' }}>{c.abstract}</p>
                         </details>
                       ) : null}
+                      <details style={{ fontSize: 14 }}>
+                        <summary style={{ cursor: 'pointer', color: 'var(--accent,#1D5DA8)' }}>Cite this chapter</summary>
+                        <div style={{ marginTop: 8 }}>
+                          <CitePanel
+                            citations={buildChapterCitations(
+                              { title: c.title, authors: c.authors.map((a) => a.name), pages: c.pageRange, doi: c.doi, url: absoluteUrl(`${base}#chapter-${c.seq}`) },
+                              citeBook,
+                            )}
+                            filename={`${citeName}-ch${c.seq}`}
+                          />
+                        </div>
+                      </details>
                     </div>
                   </li>
                 ))}
