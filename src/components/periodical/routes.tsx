@@ -13,6 +13,9 @@ import { journalJsonLd } from '@/lib/jsonld'
 import { withSharing } from '@/lib/metadata'
 import { getPublication, groupOf, mastheadFor, sideGroupsFor, toPageBlocks } from '@/lib/publication'
 import type { Article } from '@/types/publishing'
+import { electronicIssn, printIssn } from '@/data/issn'
+import { buildPeriodicalCitations, earliestYear } from '@/lib/periodical-citation'
+import { absoluteUrl, siteName } from '@/lib/site'
 
 /**
  * The pages of a journal or a magazine. Both are OJS journals and render the
@@ -95,7 +98,17 @@ export function homeRoute(kind: PeriodicalKind) {
 
     const masthead = mastheadFor(pub, 'home', true)
 
-    const items: HomeArticle[] = (await articlesForJournal(slug)).slice(0, 5).map((a) => ({
+    const published = await articlesForJournal(slug)
+    const citations = buildPeriodicalCitations({
+      title: journal.title,
+      kind,
+      publisher: journal.publisher ?? siteName,
+      issn: electronicIssn(slug) ?? printIssn(slug),
+      since: earliestYear(published.map((a) => a.publishedIso)),
+      url: absoluteUrl(`/${kind === 'magazine' ? 'magazines' : 'journals'}/${slug}`),
+    })
+
+    const items: HomeArticle[] = published.slice(0, 5).map((a) => ({
       id: a.id,
       href: `/articles/${a.slug}`,
       type: a.type,
@@ -130,6 +143,7 @@ export function homeRoute(kind: PeriodicalKind) {
             secondary: { label: 'Read the author guidelines first', href: pub.pageHref('author-guidelines') },
           }}
           groups={masthead.groups}
+          cite={{ heading: kind === 'magazine' ? 'Cite this magazine' : 'Cite this journal', citations, filename: journalCode(journal).toLowerCase() }}
         />
       </>
     )

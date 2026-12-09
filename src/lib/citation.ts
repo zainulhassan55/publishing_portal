@@ -18,49 +18,49 @@ const locator = (article: Article) => (article.doi ? doiUrl(article.doi) : absol
 /* ----------------------------- name handling ------------------------------ */
 
 /** Splits "Amara N. Okafor" into its family name and the given-name tokens. */
-const splitName = (name: string) => {
+export const splitName = (name: string) => {
   const parts = name.trim().split(/\s+/)
   return { family: parts[parts.length - 1] ?? '', given: parts.slice(0, -1) }
 }
 
 /** "A. N." — spaced initials, as APA, Chicago and IEEE want them. */
-const spacedInitials = (given: string[]) => given.map((g) => `${g[0]}.`).join(' ')
+export const spacedInitials = (given: string[]) => given.map((g) => `${g[0]}.`).join(' ')
 /** "A.N." — unspaced, as Harvard wants them. */
 const tightInitials = (given: string[]) => given.map((g) => `${g[0]}.`).join('')
 /** "AN" — bare, as Vancouver wants them. */
 const bareInitials = (given: string[]) => given.map((g) => g[0]).join('')
 
 /** "Okafor, A. N." */
-const apaName = (name: string) => {
+export const apaName = (name: string) => {
   const { family, given } = splitName(name)
   return given.length ? `${family}, ${spacedInitials(given)}` : family
 }
 /** "Okafor, A.N." */
-const harvardName = (name: string) => {
+export const harvardName = (name: string) => {
   const { family, given } = splitName(name)
   return given.length ? `${family}, ${tightInitials(given)}` : family
 }
 /** "Okafor AN" */
-const vancouverName = (name: string) => {
+export const vancouverName = (name: string) => {
   const { family, given } = splitName(name)
   return given.length ? `${family} ${bareInitials(given)}` : family
 }
 /** "A. N. Okafor" */
-const ieeeName = (name: string) => {
+export const ieeeName = (name: string) => {
   const { family, given } = splitName(name)
   return given.length ? `${spacedInitials(given)} ${family}` : family
 }
 /** "Okafor, Amara N." — the full inverted form MLA and Chicago lead with. */
-const invertFull = (name: string) => {
+export const invertFull = (name: string) => {
   const { family, given } = splitName(name)
   return given.length ? `${family}, ${given.join(' ')}` : family
 }
 
 /** Ends an author block with a full stop unless it already has one ("Amara N." / "et al."). */
-const closeAuthors = (authors: string) => (authors ? (authors.endsWith('.') ? `${authors} ` : `${authors}. `) : '')
+export const closeAuthors = (authors: string) => (authors ? (authors.endsWith('.') ? `${authors} ` : `${authors}. `) : '')
 
 /** "A, B, & C" / "A & B" / "A" — the serial-comma list the author-date styles share. */
-const serial = (names: string[], conjunction: string) => {
+export const serial = (names: string[], conjunction: string) => {
   if (names.length <= 1) return names.join('')
   // APA keeps the comma before "&" even for two authors, because inverted
   // names already carry commas and "Okafor, A. N. & Reyes-Morales, D." misreads.
@@ -69,7 +69,7 @@ const serial = (names: string[], conjunction: string) => {
 }
 
 /** "Family, G. N." — the form used by the plain-text and BibTeX exports. */
-const invert = (name: string) => {
+export const invert = (name: string) => {
   const parts = name.trim().split(/\s+/)
   if (parts.length === 1) return parts[0]
   const family = parts[parts.length - 1]

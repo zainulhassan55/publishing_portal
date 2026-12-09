@@ -4,7 +4,9 @@ import type { ReactNode } from 'react'
 import { volumeAccessLabel, volumeDateLine, volumeEditorLine, volumeStatusLine } from '@/data/registry'
 import type { Publication } from '@/lib/publication'
 import { mastheadFor } from '@/lib/publication'
-import { doiUrl, siteName } from '@/lib/site'
+import { absoluteUrl, doiUrl, siteName } from '@/lib/site'
+import { CitePanel } from '@/components/series/CitePanel'
+import { buildBookCitations, buildChapterCitations, yearFrom, type BookCiteInput } from '@/lib/books/citation'
 import { AddToCartButton } from '@/components/cart/AddToCartButton'
 import { bookItemId, chapterItemId, formatTwd, formatUsd, isFreeChapter, volumePrice } from '@/lib/cart/pricing'
 import type { Series, SeriesVolume } from '@/types/publishing'
@@ -61,16 +63,48 @@ export function AnnouncedVolumePage({ series, pub, volume: v }: { series: Series
   // like IGI Global's table of contents: the chapter on the left, price and
   // "Add to cart" on the right. An authored book's chapters are by its authors.
   const volumeHref = `/series/${series.slug}/volumes/${v.slug}`
+
+  // Citations only once the volume is published. A chapter is citable only in
+  // an authored book: an edited volume's data lists chapter titles without
+  // their authors, and a citation without them would be wrong.
+  const citeBook: BookCiteInput | null = v.publishedDate
+    ? {
+        title: v.title,
+        people: v.editors.map((e) => e.name),
+        role: authored ? 'authors' : 'editors',
+        year: yearFrom(v.publishedDate),
+        seriesTitle: series.title,
+        volume: v.number,
+        isbn: v.isbn,
+        doi: v.doi,
+        url: absoluteUrl(volumeHref),
+      }
+    : null
+  const citeName = `${series.code.toLowerCase()}-v${v.number}`
   // A free sample chapter (VolumePrice.freeChapters) has a download button instead of a price.
   const paidChapters = v.contents.filter((_, i) => !isFreeChapter(series.slug, v.slug, i + 1)).length
   const contents = v.contents.length ? (
     <ol className="av-toc" style={{ margin: 0, padding: 0, listStyle: 'none' }}>
       {v.contents.map((c, i) => (
-        <li key={c} style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 220px', gap: '12px 28px', alignItems: 'start', padding: '18px 0', borderTop: i ? '1px solid var(--line,#DCE1E6)' : 'none' }}>
+        <li key={c} id={`chapter-${i + 1}`} style={{ scrollMarginTop: 16, display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 220px', gap: '12px 28px', alignItems: 'start', padding: '18px 0', borderTop: i ? '1px solid var(--line,#DCE1E6)' : 'none' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
             <span style={{ fontSize: 12.5, letterSpacing: '.06em', textTransform: 'uppercase', fontWeight: 700, color: 'var(--ink-3,#3C4854)' }}>Chapter {i + 1}</span>
             <span style={{ fontFamily: 'var(--font-serif)', fontSize: 18, lineHeight: 1.4, fontWeight: 600, color: 'var(--ink,#101B27)' }}>{c}</span>
             {authored ? <span style={{ fontSize: 14.5, fontWeight: 700, color: 'var(--accent-dark,#0A685C)' }}>{v.editors.map((e) => e.name).join(', ')}</span> : null}
+            {citeBook && authored ? (
+              <details className="av-cite" style={{ marginTop: 4 }}>
+                <summary style={{ cursor: 'pointer', fontSize: 14, fontWeight: 600, color: 'var(--accent,#0C8375)' }}>Cite this chapter</summary>
+                <div style={{ marginTop: 10 }}>
+                  <CitePanel
+                    citations={buildChapterCitations(
+                      { title: c, authors: v.editors.map((e) => e.name), pages: null, doi: null, url: absoluteUrl(`${volumeHref}#chapter-${i + 1}`) },
+                      citeBook,
+                    )}
+                    filename={`${citeName}-ch${i + 1}`}
+                  />
+                </div>
+              </details>
+            ) : null}
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 }}>
             {price && isFreeChapter(series.slug, v.slug, i + 1) ? (
@@ -245,6 +279,11 @@ export function AnnouncedVolumePage({ series, pub, volume: v }: { series: Series
                 ))}
               </dl>
             </Section>
+            {citeBook ? (
+              <Section title="Cite this Book">
+                <CitePanel citations={buildBookCitations(citeBook)} filename={citeName} />
+              </Section>
+            ) : null}
             <Section title="Description & Coverage">{description}</Section>
             <Section title="Table of Contents" open>{contents}</Section>
             <Section title={authored ? 'Author Bios' : 'Editor Bios'}>{authors}</Section>
