@@ -72,7 +72,6 @@ export function ArticlePage({ article, journalTitle, journalSlug, citations, rel
   const [cite, setCite] = useState(false)
   const [fmt, setFmt] = useState<CiteFormat>('apa')
   const [copied, setCopied] = useState(false)
-  const [plainCopied, setPlainCopied] = useState(false)
   const [shared, setShared] = useState(false)
   const [pop, setPop] = useState<number | null>(null)
   const [lb, setLb] = useState<{ title: string; caption: string } | null>(null)
@@ -693,18 +692,23 @@ export function ArticlePage({ article, journalTitle, journalSlug, citations, rel
               </div>
             ))}
             <div style={{ display: 'flex', gap: 6, flexBasis: '100%', alignItems: 'center', flexWrap: 'wrap' }}>
-              <dt style={{ color: 'var(--muted, #505C68)' }}>DOI</dt>
-              <dd style={{ margin: 0 }}>
-                <a
-                  href={doiUrl(article.doi)}
-                  rel="noreferrer"
-                  target="_blank"
-                  className="art-doi"
-                  style={{ fontFamily: 'var(--font-mono)', fontSize: 13 }}
-                >
-                  https://doi.org/{article.doi}
-                </a>
-              </dd>
+              {/* Until a DOI is minted there is nothing to link; a bare "https://doi.org/" read as broken. */}
+              {article.doi ? (
+                <>
+                  <dt style={{ color: 'var(--muted, #505C68)' }}>DOI</dt>
+                  <dd style={{ margin: 0 }}>
+                    <a
+                      href={doiUrl(article.doi)}
+                      rel="noreferrer"
+                      target="_blank"
+                      className="art-doi"
+                      style={{ fontFamily: 'var(--font-mono)', fontSize: 13 }}
+                    >
+                      https://doi.org/{article.doi}
+                    </a>
+                  </dd>
+                </>
+              ) : null}
               <span style={{ flex: 1 }}></span>
               <span
                 style={{
@@ -992,53 +996,6 @@ export function ArticlePage({ article, journalTitle, journalSlug, citations, rel
               ))}
             </section>
           ) : null}
-
-          <section
-            id="cite"
-            style={{
-              marginTop: 36,
-              background: jTint,
-              borderLeft: `3px solid ${jc}`,
-              borderRadius: 3,
-              padding: '18px 20px',
-            }}
-          >
-            <div
-              style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}
-            >
-              <h2
-                style={{
-                  margin: 0,
-                  fontSize: 13,
-                  letterSpacing: '.08em',
-                  textTransform: 'uppercase',
-                  color: 'var(--ink, #101B27)',
-                }}
-              >
-                How to cite
-              </h2>
-              <button
-                onClick={() => copyText(citations.apa, setPlainCopied)}
-                style={{
-                  border: '1px solid var(--line-strong, #B9C1C9)',
-                  background: 'var(--surface, #fff)',
-                  borderRadius: 3,
-                  padding: '5px 10px',
-                  font: 'inherit',
-                  fontSize: 13,
-                  cursor: 'pointer',
-                }}
-              >
-                {plainCopied ? 'Copied' : 'Copy'}
-              </button>
-            </div>
-            <p style={{ margin: 0, fontSize: 14, lineHeight: 1.6, color: 'var(--ink-2, #1F2A36)' }}>
-              {citations.apa}
-            </p>
-            <p style={{ margin: '8px 0 0', fontSize: 12, color: 'var(--muted, #505C68)' }}>
-              APA 7th. Other styles and reference-manager exports are under “Cite this article”.
-            </p>
-          </section>
 
           {refs.length ? (
             <section id="references" data-sec="1" style={{ scrollMarginTop: 20, marginTop: 40 }}>
