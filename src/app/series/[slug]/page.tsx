@@ -8,9 +8,6 @@ import { clampText, formatDate } from '@/lib/format'
 import { VOLUME_FORMATS } from '@/lib/forms/options'
 import { getPublication, mastheadFor } from '@/lib/publication'
 import { withSharing } from '@/lib/metadata'
-import { seriesIssn } from '@/data/issn'
-import { buildPeriodicalCitations, earliestYear } from '@/lib/periodical-citation'
-import { absoluteUrl, siteName } from '@/lib/site'
 
 export function generateStaticParams() {
   return series.map((s) => ({ slug: s.slug }))
@@ -70,15 +67,6 @@ export default async function SeriesPage({ params }: { params: Promise<{ slug: s
       .join(' · '),
   }))].slice(0, 5)
 
-  const citations = buildPeriodicalCitations({
-    title: item.title,
-    kind: 'series',
-    publisher: siteName,
-    issn: seriesIssn[slug]?.electronic ?? seriesIssn[slug]?.print ?? null,
-    since: earliestYear([...visibleVolumes(item).map((v) => v.publishedDate), ...fromAdmin.map((v) => v.publishedAt)]),
-    url: absoluteUrl(`/series/${slug}`),
-  })
-
   return (
     <JournalHome
       masthead={masthead}
@@ -100,7 +88,6 @@ export default async function SeriesPage({ params }: { params: Promise<{ slug: s
         secondary: { label: 'Author and editor guidelines', href: pub.pageHref('author-editor-guidelines') },
       }}
       groups={masthead.groups}
-      cite={{ heading: 'Cite this series', citations, filename: item.code.toLowerCase() }}
     />
   )
 }
