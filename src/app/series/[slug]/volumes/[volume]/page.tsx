@@ -13,7 +13,7 @@ import { clampText, formatDate } from '@/lib/format'
 import { VOLUME_FORMATS } from '@/lib/forms/options'
 import { getPublication, mastheadFor } from '@/lib/publication'
 import { absoluteUrl, doiUrl } from '@/lib/site'
-import { CitePanel } from '@/components/series/CitePanel'
+import { CiteMenu, CitePanel } from '@/components/series/CitePanel'
 import { buildBookCitations, buildChapterCitations, yearFrom, type BookCiteInput } from '@/lib/books/citation'
 import { withSharing } from '@/lib/metadata'
 
@@ -147,18 +147,14 @@ export default async function VolumePage({ params }: Params) {
                           <p style={{ margin: '6px 0 0' }}>{c.abstract}</p>
                         </details>
                       ) : null}
-                      <details style={{ fontSize: 14 }}>
-                        <summary style={{ cursor: 'pointer', color: 'var(--accent,#1D5DA8)' }}>Cite this chapter</summary>
-                        <div style={{ marginTop: 8 }}>
-                          <CitePanel
-                            citations={buildChapterCitations(
-                              { title: c.title, authors: c.authors.map((a) => a.name), pages: c.pageRange, doi: c.doi, url: absoluteUrl(`${base}#chapter-${c.seq}`) },
-                              citeBook,
-                            )}
-                            filename={`${citeName}-ch${c.seq}`}
-                          />
-                        </div>
-                      </details>
+                      <CiteMenu
+                        label="Cite this chapter"
+                        citations={buildChapterCitations(
+                          { title: c.title, authors: c.authors.map((a) => a.name), pages: c.pageRange, doi: c.doi, url: absoluteUrl(`${base}#chapter-${c.seq}`) },
+                          citeBook,
+                        )}
+                        filename={`${citeName}-ch${c.seq}`}
+                      />
                     </div>
                   </li>
                 ))}
