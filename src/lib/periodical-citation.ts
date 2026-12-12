@@ -3,7 +3,9 @@
 import { citationFormats, type CitationFormat } from './citation.ts'
 
 /**
- * Citations for a whole journal, magazine or book series, for its home page.
+ * Citations for a whole book series, for its home page. (Journal and magazine
+ * home pages show none, by the publisher's choice in December 2026; their papers
+ * cite individually.)
  *
  * None of the styles has a reference type made for this, so each follows the
  * shape its manual gives for a serial or a website: title, publisher, the

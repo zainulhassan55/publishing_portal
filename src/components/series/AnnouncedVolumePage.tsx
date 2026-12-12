@@ -5,7 +5,7 @@ import { volumeAccessLabel, volumeDateLine, volumeEditorLine, volumeStatusLine }
 import type { Publication } from '@/lib/publication'
 import { mastheadFor } from '@/lib/publication'
 import { absoluteUrl, doiUrl, siteName } from '@/lib/site'
-import { CitePanel } from '@/components/series/CitePanel'
+import { CiteMenu, CitePanel } from '@/components/series/CitePanel'
 import { buildBookCitations, buildChapterCitations, yearFrom, type BookCiteInput } from '@/lib/books/citation'
 import { AddToCartButton } from '@/components/cart/AddToCartButton'
 import { bookItemId, chapterItemId, formatTwd, formatUsd, isFreeChapter, volumePrice } from '@/lib/cart/pricing'
@@ -92,18 +92,16 @@ export function AnnouncedVolumePage({ series, pub, volume: v }: { series: Series
             <span style={{ fontFamily: 'var(--font-serif)', fontSize: 18, lineHeight: 1.4, fontWeight: 600, color: 'var(--ink,#101B27)' }}>{c}</span>
             {authored ? <span style={{ fontSize: 14.5, fontWeight: 700, color: 'var(--accent-dark,#0A685C)' }}>{v.editors.map((e) => e.name).join(', ')}</span> : null}
             {citeBook && authored ? (
-              <details className="av-cite" style={{ marginTop: 4 }}>
-                <summary style={{ cursor: 'pointer', fontSize: 14, fontWeight: 600, color: 'var(--accent,#0C8375)' }}>Cite this chapter</summary>
-                <div style={{ marginTop: 10 }}>
-                  <CitePanel
-                    citations={buildChapterCitations(
-                      { title: c, authors: v.editors.map((e) => e.name), pages: null, doi: null, url: absoluteUrl(`${volumeHref}#chapter-${i + 1}`) },
-                      citeBook,
-                    )}
-                    filename={`${citeName}-ch${i + 1}`}
-                  />
-                </div>
-              </details>
+              <div style={{ marginTop: 4 }}>
+                <CiteMenu
+                  label="Cite this chapter"
+                  citations={buildChapterCitations(
+                    { title: c, authors: v.editors.map((e) => e.name), pages: null, doi: null, url: absoluteUrl(`${volumeHref}#chapter-${i + 1}`) },
+                    citeBook,
+                  )}
+                  filename={`${citeName}-ch${i + 1}`}
+                />
+              </div>
             ) : null}
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 }}>
