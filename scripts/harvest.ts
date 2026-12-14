@@ -31,7 +31,7 @@ import { dirname, isAbsolute, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadLocalEnv } from './env.ts'
 import { ojsContext, portalSlug } from '../src/lib/ojs/contexts.ts'
-import { issueNumber, pdfHrefFromGalleys, type OjsGalley } from '../src/lib/ojs/galleys.ts'
+import { issueNumber, pageRange, pdfHrefFromGalleys, type OjsGalley } from '../src/lib/ojs/galleys.ts'
 
 loadLocalEnv()
 
@@ -359,7 +359,7 @@ for (const slug of JOURNAL_SLUGS) {
       doi: publication.pub_id_doi ?? '',
       volume: issue?.volume ?? 1,
       issue: issueNumber(issue?.number),
-      pages: publication.pages || undefined,
+      pages: pageRange(publication.pages),
       publishedIso: published,
       receivedIso: submission.dateSubmitted?.slice(0, 10),
       access: 'Open access',

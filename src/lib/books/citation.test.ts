@@ -17,6 +17,7 @@ const authored: BookCiteInput = {
   volume: 1,
   isbn: '978-626-93492-0-3',
   doi: null,
+  pages: null,
   url: 'https://www.nextgeniqpress.com/series/sisdt/volumes/quantum-safe-cyber-defense',
 }
 
@@ -85,4 +86,21 @@ test('yearFrom reads both date forms', () => {
   assert.equal(yearFrom('November 30, 2026'), '2026')
   assert.equal(yearFrom('2026-11-30T00:00:00Z'), '2026')
   assert.equal(yearFrom(null), null)
+})
+
+test('a book with its page range cites pp. 1–177 in every format', () => {
+  const c = buildBookCitations({ ...authored, pages: '1-177' })
+  assert.equal(
+    c.apa,
+    'Gupta, B. B., & Sugumaran, V. (2026). Quantum-Safe Cyber Defense: Cryptography, Protocols, and Migration Strategies (Vol. 1, pp. 1–177). NextGenIQ Press. https://www.nextgeniqpress.com/series/sisdt/volumes/quantum-safe-cyber-defense',
+  )
+  assert.match(c.mla, /NextGenIQ Press, 2026, pp\. 1–177, https/)
+  assert.match(c.chicago, /NextGenIQ Press, 1–177\. https/)
+  assert.match(c.harvard, /NextGenIQ Press, pp\. 1–177\. Available at/)
+  assert.match(c.vancouver, /2026\. p\. 1–177\. \(/)
+  assert.match(c.ieee, /NextGenIQ Press, 2026, pp\. 1–177\. \[Online\]/)
+  assert.match(c.bibtex, /^ {2}pages {5}= \{1--177\},$/m)
+  assert.match(c.ris, /^SP {2}- 1$/m)
+  assert.match(c.ris, /^EP {2}- 177$/m)
+  assert.match(c.endnote, /^%P 1–177$/m)
 })

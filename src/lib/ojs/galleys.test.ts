@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { issueNumber, pdfHrefFromGalleys } from './galleys.ts'
+import { issueNumber, pageRange, pdfHrefFromGalleys } from './galleys.ts'
 
 const view = (id: number) => `https://www.nextgeniqpress.com/ojs/index.php/TQCIS/article/view/36/${id}`
 const download = (id: number) => `https://www.nextgeniqpress.com/ojs/index.php/TQCIS/article/download/36/${id}`
@@ -33,4 +33,12 @@ test('an empty or missing issue number is issue 1, never 0', () => {
   assert.equal(issueNumber('3'), 3)
   assert.equal(issueNumber(2), 2)
   assert.equal(issueNumber('abc'), 1)
+})
+
+test('OJS pages become an en-dash range, empty is unknown', () => {
+  assert.equal(pageRange('1-23'), '1–23')
+  assert.equal(pageRange(' 45 – 67 '), '45–67')
+  assert.equal(pageRange('12'), '12')
+  assert.equal(pageRange(''), undefined)
+  assert.equal(pageRange(undefined), undefined)
 })

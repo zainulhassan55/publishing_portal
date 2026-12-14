@@ -26,14 +26,17 @@ const list = { margin: '0 0 18px', paddingLeft: 22, listStyle: 'disc', fontSize:
  * <details>: no JavaScript, keyboard and screen-reader friendly, and the
  * content stays in the server-rendered HTML for search engines.
  */
-function Section({ title, open = false, children }: { title: string; open?: boolean; children: ReactNode }) {
+function Section({ title, open = false, id, children }: { title: string; open?: boolean; id?: string; children: ReactNode }) {
   return (
     <details className="av-sec" open={open} style={{ borderBottom: '1px solid var(--line,#DCE1E6)' }}>
       <summary style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, padding: '20px 4px', cursor: 'pointer', listStyle: 'none', fontSize: 20, fontWeight: 600, color: 'var(--ink,#101B27)' }}>
         <span>{title}</span>
         <span className="av-chev" aria-hidden="true" style={{ flex: '0 0 auto', width: 11, height: 11, borderRight: '2px solid var(--ink-3,#3C4854)', borderBottom: '2px solid var(--ink-3,#3C4854)', transform: 'rotate(45deg)', marginRight: 6, transition: 'transform .15s' }} />
       </summary>
-      <div style={{ padding: '0 4px 24px' }}>{children}</div>
+      {/* The id sits inside, so a link to it opens a closed section (browsers expand <details> around a fragment target). */}
+      <div id={id} style={{ padding: '0 4px 24px', scrollMarginTop: 72 }}>
+        {children}
+      </div>
     </details>
   )
 }
@@ -77,18 +80,36 @@ export function AnnouncedVolumePage({ series, pub, volume: v }: { series: Series
         volume: v.number,
         isbn: v.isbn,
         doi: v.doi,
+        // The whole book, first page to last (publisher, December 2026).
+        pages: v.pages ? `1–${v.pages}` : null,
         url: absoluteUrl(volumeHref),
       }
     : null
   const citeName = `${series.code.toLowerCase()}-v${v.number}`
   // A free sample chapter (VolumePrice.freeChapters) has a download button instead of a price.
   const paidChapters = v.contents.filter((_, i) => !isFreeChapter(series.slug, v.slug, i + 1)).length
+  // Front and back matter as the book's own Contents page lists them; the
+  // Preface links to its section below.
+  const matter = (items: { title: string; page: string }[] | undefined, edge: 'top' | 'bottom') =>
+    items?.length ? (
+      <ul style={{ margin: 0, padding: edge === 'top' ? '0 0 12px' : '12px 0 0', listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 6, [edge === 'top' ? 'borderBottom' : 'borderTop']: '1px solid var(--line,#DCE1E6)' }}>
+        {items.map((m) => (
+          <li key={m.title} style={{ display: 'flex', justifyContent: 'space-between', gap: 16, fontSize: 15.5, color: 'var(--ink-2,#1F2A36)' }}>
+            {m.title === 'Preface' && v.preface?.length ? <a href="#preface">{m.title}</a> : <span>{m.title}</span>}
+            <span style={{ color: 'var(--muted,#505C68)', fontVariantNumeric: 'tabular-nums' }}>{m.page}</span>
+          </li>
+        ))}
+      </ul>
+    ) : null
   const contents = v.contents.length ? (
     <ol className="av-toc" style={{ margin: 0, padding: 0, listStyle: 'none' }}>
       {v.contents.map((c, i) => (
         <li key={c} id={`chapter-${i + 1}`} style={{ scrollMarginTop: 16, display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 220px', gap: '12px 28px', alignItems: 'start', padding: '18px 0', borderTop: i ? '1px solid var(--line,#DCE1E6)' : 'none' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
-            <span style={{ fontSize: 12.5, letterSpacing: '.06em', textTransform: 'uppercase', fontWeight: 700, color: 'var(--ink-3,#3C4854)' }}>Chapter {i + 1}</span>
+            <span style={{ fontSize: 12.5, letterSpacing: '.06em', textTransform: 'uppercase', fontWeight: 700, color: 'var(--ink-3,#3C4854)' }}>
+              Chapter {i + 1}
+              {v.chapterPages?.[i] ? <span style={{ fontWeight: 600, letterSpacing: 0, textTransform: 'none' }}> · pp. {v.chapterPages[i]}</span> : null}
+            </span>
             <span style={{ fontFamily: 'var(--font-serif)', fontSize: 18, lineHeight: 1.4, fontWeight: 600, color: 'var(--ink,#101B27)' }}>{c}</span>
             {authored ? <span style={{ fontSize: 14.5, fontWeight: 700, color: 'var(--accent-dark,#0A685C)' }}>{v.editors.map((e) => e.name).join(', ')}</span> : null}
             {citeBook && authored ? (
@@ -96,7 +117,7 @@ export function AnnouncedVolumePage({ series, pub, volume: v }: { series: Series
                 <CiteMenu
                   label="Cite this chapter"
                   citations={buildChapterCitations(
-                    { title: c, authors: v.editors.map((e) => e.name), pages: null, doi: null, url: absoluteUrl(`${volumeHref}#chapter-${i + 1}`) },
+                    { title: c, authors: v.editors.map((e) => e.name), pages: v.chapterPages?.[i] ?? null, doi: null, url: absoluteUrl(`${volumeHref}#chapter-${i + 1}`) },
                     citeBook,
                   )}
                   filename={`${citeName}-ch${i + 1}`}
@@ -283,7 +304,20 @@ export function AnnouncedVolumePage({ series, pub, volume: v }: { series: Series
               </Section>
             ) : null}
             <Section title="Description & Coverage">{description}</Section>
-            <Section title="Table of Contents" open>{contents}</Section>
+            {v.preface?.length ? (
+              <Section title="Preface" id="preface">
+                {v.preface.map((p, i) => (
+                  <p key={i} style={i === v.preface!.length - 1 ? { ...body, margin: 0 } : body}>
+                    {p}
+                  </p>
+                ))}
+              </Section>
+            ) : null}
+            <Section title="Table of Contents" open>
+              {v.contents.length ? matter(v.frontMatter, 'top') : null}
+              {contents}
+              {v.contents.length ? matter(v.backMatter, 'bottom') : null}
+            </Section>
             <Section title={authored ? 'Author Bios' : 'Editor Bios'}>{authors}</Section>
           </div>
 

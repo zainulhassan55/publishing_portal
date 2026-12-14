@@ -343,6 +343,14 @@ export type SeriesVolume = {
   keywords?: string[]
   /** Table of contents (chapter titles); empty shows "Coming soon" once a description exists. */
   contents: string[]
+  /** Each chapter's printed page range, in `contents` order ("1–25"). Shown in the contents and used in chapter citations. */
+  chapterPages?: string[]
+  /** Front matter listed before the chapters on the contents page, with printed page numbers ("Preface", "v"). */
+  frontMatter?: { title: string; page: string }[]
+  /** Back matter listed after the chapters ("Index", "163"). */
+  backMatter?: { title: string; page: string }[]
+  /** The book's preface, as paragraphs. Shown in its own section of the volume page. */
+  preface?: string[]
   /** Who the book is for; null until supplied. */
   readership: string | null
 }

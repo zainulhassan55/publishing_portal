@@ -7,7 +7,7 @@ import { AnnouncedVolumePage } from '@/components/series/AnnouncedVolumePage'
 import { contributorLine } from '@/components/series/SeriesPageView'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { getSeries, getSeriesVolume, volumeEditorLine } from '@/data/registry'
-import { volumeCitationMeta, volumeJsonLd, volumeUrl } from '@/lib/books/meta'
+import { announcedVolumeCitationMeta, volumeCitationMeta, volumeJsonLd, volumeUrl } from '@/lib/books/meta'
 import { callIsOpen, publishedVolume } from '@/lib/books/volumes'
 import { clampText, formatDate } from '@/lib/format'
 import { VOLUME_FORMATS } from '@/lib/forms/options'
@@ -33,6 +33,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       description: clampText(announced.description[0] ?? `${announced.title}, Volume ${announced.number} in ${series.title}. ${announced.contributorRole === 'authors' ? 'By' : 'Edited by'} ${volumeEditorLine(announced.editors)}.`),
       alternates: { canonical: `/series/${slug}/volumes/${announced.slug}` },
       openGraph: { type: 'book', title: announced.title, url: `/series/${slug}/volumes/${announced.slug}` },
+      // Google Scholar's tags, once the book is out.
+      ...(announced.publishedDate ? { other: announcedVolumeCitationMeta(announced, series) } : {}),
     })
   }
   if (!series || !v) return {}
@@ -72,6 +74,8 @@ export default async function VolumePage({ params }: Params) {
     volume: v.volumeNumber,
     isbn: v.isbnOnline ?? v.isbnPrint,
     doi: v.doi,
+    // The whole book, first page to last, as its citation page range.
+    pages: v.pages ? `1–${v.pages}` : null,
     url: absoluteUrl(base),
   }
   const citeName = `${series.code.toLowerCase()}-${v.slug}`

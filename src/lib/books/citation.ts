@@ -40,6 +40,8 @@ export type BookCiteInput = {
   volume: number | null
   isbn: string | null
   doi: string | null
+  /** The book's page range, "1–177" or "1-177"; null when not known. */
+  pages: string | null
   /** Absolute URL of the volume page. */
   url: string
 }
@@ -127,11 +129,13 @@ function bookCitation(format: CitationFormat, b: BookCiteInput): string {
   const ed = isEdited(b)
   const n = b.people.length
   const loc = locator(b)
+  const pages = b.pages ? enDash(b.pages) : null
 
   switch (format) {
     case 'apa':
     case 'plain': {
-      const vol = b.volume ? ` (Vol. ${b.volume})` : ''
+      const detail = [b.volume ? `Vol. ${b.volume}` : null, pages ? `pp. ${pages}` : null].filter(Boolean).join(', ')
+      const vol = detail ? ` (${detail})` : ''
       if (!n) return `${b.title}${vol}. (${y}). ${siteName}. ${loc}`
       const lead = `${apaList(b.people)}${ed ? ` (${plural(n, 'Ed.', 'Eds.')}).` : ''}`
       return `${lead} (${y}). ${b.title}${vol}. ${siteName}. ${loc}`
@@ -139,23 +143,23 @@ function bookCitation(format: CitationFormat, b: BookCiteInput): string {
     case 'mla': {
       const lead = n ? `${mlaList(b.people)}${ed ? `, ${plural(n, 'editor', 'editors')}` : ''}` : ''
       const series = `${b.seriesTitle}${b.volume ? `, vol. ${b.volume}` : ''}.`
-      return `${closeAuthors(lead)}${b.title}. ${siteName}, ${y}, ${loc}. ${series}`
+      return `${closeAuthors(lead)}${b.title}. ${siteName}, ${y}${pages ? `, pp. ${pages}` : ''}, ${loc}. ${series}`
     }
     case 'chicago': {
       const lead = n ? `${chicagoList(b.people)}${ed ? `, ${plural(n, 'ed', 'eds')}` : ''}` : ''
-      return `${closeAuthors(lead)}${y}. ${b.title}. ${b.seriesTitle}${b.volume ? ` ${b.volume}` : ''}. ${siteName}. ${loc}.`
+      return `${closeAuthors(lead)}${y}. ${b.title}. ${b.seriesTitle}${b.volume ? ` ${b.volume}` : ''}. ${siteName}${pages ? `, ${pages}` : ''}. ${loc}.`
     }
     case 'harvard': {
       const lead = n ? `${harvardList(b.people)}${ed ? ` (${plural(n, 'ed.', 'eds.')})` : ''} ` : ''
-      return `${lead}(${y}) ${b.title}. (${b.seriesTitle}${b.volume ? `, ${b.volume}` : ''}). ${siteName}. ${harvardEnd(b)}`
+      return `${lead}(${y}) ${b.title}. (${b.seriesTitle}${b.volume ? `, ${b.volume}` : ''}). ${siteName}${pages ? `, pp. ${pages}` : ''}. ${harvardEnd(b)}`
     }
     case 'vancouver': {
       const lead = n ? `${vancouverList(b.people)}${ed ? `, ${plural(n, 'editor', 'editors')}` : ''}` : ''
-      return `${closeAuthors(lead)}${b.title}. ${siteName}; ${y}. (${b.seriesTitle}${b.volume ? `; vol. ${b.volume}` : ''}). ${vancouverEnd(b)}`
+      return `${closeAuthors(lead)}${b.title}. ${siteName}; ${y}.${pages ? ` p. ${pages}.` : ''} (${b.seriesTitle}${b.volume ? `; vol. ${b.volume}` : ''}). ${vancouverEnd(b)}`
     }
     case 'ieee': {
       const lead = n ? `${ieeeList(b.people)}${ed ? `, ${plural(n, 'Ed.', 'Eds.')}` : ''}, ` : ''
-      return `${lead}${b.title} (${b.seriesTitle}${b.volume ? `, vol. ${b.volume}` : ''}). ${siteName}, ${y}${ieeeEnd(b)}`
+      return `${lead}${b.title} (${b.seriesTitle}${b.volume ? `, vol. ${b.volume}` : ''}). ${siteName}, ${y}${pages ? `, pp. ${pages}` : ''}${ieeeEnd(b)}`
     }
     case 'bibtex': {
       const field = ed ? 'editor ' : 'author '
@@ -167,6 +171,7 @@ function bookCitation(format: CitationFormat, b: BookCiteInput): string {
         `  year      = {${y}},`,
         `  series    = {${b.seriesTitle}},`,
         b.volume ? `  volume    = {${b.volume}},` : null,
+        pages ? `  pages     = {${pages.replace('–', '--')}},` : null,
         b.isbn ? `  isbn      = {${b.isbn}},` : null,
         b.doi ? `  doi       = {${b.doi}},` : null,
         `  url       = {${loc}}`,
@@ -175,12 +180,15 @@ function bookCitation(format: CitationFormat, b: BookCiteInput): string {
       return lines.filter(Boolean).join('\n')
     }
     case 'ris': {
+      const [start, end] = (pages ?? '').split('–')
       const lines = [
         'TY  - BOOK',
         ...b.people.map((p) => `${ed ? 'ED' : 'AU'}  - ${invert(p)}`),
         `TI  - ${b.title}`,
         `T3  - ${b.seriesTitle}`,
         b.volume ? `VL  - ${b.volume}` : null,
+        start ? `SP  - ${start}` : null,
+        end ? `EP  - ${end}` : null,
         `PY  - ${y}`,
         `PB  - ${siteName}`,
         b.isbn ? `SN  - ${b.isbn}` : null,
@@ -197,6 +205,7 @@ function bookCitation(format: CitationFormat, b: BookCiteInput): string {
         `%T ${b.title}`,
         `%S ${b.seriesTitle}`,
         b.volume ? `%V ${b.volume}` : null,
+        pages ? `%P ${pages}` : null,
         `%I ${siteName}`,
         `%D ${y}`,
         b.isbn ? `%@ ${b.isbn}` : null,

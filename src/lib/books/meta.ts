@@ -1,6 +1,7 @@
-import type { Series } from '@/types/publishing'
+import type { Series, SeriesVolume } from '@/types/publishing'
 import { absoluteUrl, doiUrl, licenceUrl, siteName, siteUrl } from '../site'
 import type { BookVolume } from './volumes'
+import { scholarDateFrom } from './scholar-date'
 
 /**
  * Google Scholar tags and schema.org data for a book volume.
@@ -72,4 +73,32 @@ export function volumeJsonLd(v: BookVolume, series: Series): Record<string, unkn
       ...(c.doi ? { sameAs: doiUrl(c.doi) } : {}),
     })),
   }
+}
+
+/**
+ * Google Scholar tags for a volume announced in a series data file (SISDT
+ * Vol 1), once it is published. No `citation_pdf_url`: the e-book is sold, and
+ * Scholar must not take the free sample chapter for the whole book.
+ */
+export function announcedVolumeCitationMeta(v: SeriesVolume, series: Series): Record<string, string | string[]> {
+  const people = v.editors.map((e) => e.name)
+  const tags: Record<string, string | string[]> = {
+    citation_title: v.title,
+    citation_publisher: siteName,
+    citation_series_title: series.title,
+    citation_volume: String(v.number),
+    citation_language: 'en',
+    citation_abstract_html_url: absoluteUrl(`/series/${series.slug}/volumes/${v.slug}`),
+  }
+  if (people.length) tags[v.contributorRole === 'authors' ? 'citation_author' : 'citation_editor'] = people
+  const date = scholarDateFrom(v.publishedDate)
+  if (date) tags.citation_publication_date = date
+  if (v.isbn) tags.citation_isbn = v.isbn
+  if (v.doi) tags.citation_doi = v.doi
+  if (v.pages) {
+    tags.citation_firstpage = '1'
+    tags.citation_lastpage = String(v.pages)
+  }
+  if (v.keywords?.length) tags.citation_keywords = v.keywords.join('; ')
+  return tags
 }
