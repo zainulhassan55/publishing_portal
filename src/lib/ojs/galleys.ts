@@ -42,3 +42,13 @@ export const issueNumber = (value: string | number | undefined | null): number =
   const n = Number(value)
   return Number.isInteger(n) && n > 0 ? n : 1
 }
+
+/**
+ * An OJS "Pages" value as the portal stores it: "1-23" or "1 – 23" becomes
+ * "1–23" (en dash), which the citations and Scholar's citation_firstpage /
+ * citation_lastpage split on. Empty means unknown.
+ */
+export const pageRange = (value: string | undefined | null): string | undefined => {
+  const pages = value?.trim()
+  return pages ? pages.replace(/\s*[-‐‑–—]+\s*/, '–') : undefined
+}
