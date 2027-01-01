@@ -39,10 +39,10 @@ const volumes: SeriesVolume[] = [
     title: 'Agentic and Generative Artificial Intelligence for Intelligent Automation',
     expectedDate: 'December 2026',
     cover: '/images/covers/volumes/lnmri-v1-agentic-generative-ai-authors.jpg', // "Authors:" artwork (November 2026)
-    publishedDate: null,
+    publishedDate: 'December 31, 2026', // published; e-book deposited with the NCL on 1 January 2027, dated 2026/12 (publisher)
     doi: null,
     isbn: '978-626-93492-1-0', // assigned by the NCL ISBN Center (e-book, PDF), November 2026
-    pages: 150,
+    pages: 288, // the published PDF, cover to last page (Book_2_final.pdf, January 2027)
     // Description, coverage, keywords, readership and biographies from the
     // publisher's "Agentic and Generative Artificial Intelligence … _new.docx" (November 2026).
     // An authored book: shown as "Authors", not "Edited by" (publisher, November 2026).
@@ -104,6 +104,19 @@ const volumes: SeriesVolume[] = [
       'Trustworthy Automation: Security, Privacy, Explainability, and Human Oversight',
       'Evaluation and Deployment: Task Success, Reliability, Cost, and Monitoring',
       'Applied Intelligent Automation: Case Studies in Manufacturing, Healthcare, and Cyber Defense',
+    ],
+    // Printed page numbers from the book's Contents page (Book_2_toc.pdf, January 2027);
+    // each range matches the length of its chapter PDF.
+    chapterPages: ['1–34', '35–71', '72–97', '98–126', '127–151', '152–175', '176–201', '202–236', '237–275'],
+    frontMatter: [
+      { title: 'About the Authors', page: 'iii' },
+      { title: 'Preface', page: 'iv' },
+      { title: 'Acknowledgment', page: 'v' },
+    ],
+    backMatter: [{ title: 'Index', page: '277' }],
+    // The book's preface, page iv (Book_2_preface.pdf).
+    preface: [
+      'This book provides a clear understanding of agentic and generative artificial intelligence for intelligent automation, progressing from first principles through architectures to autonomous decision-making and real-world applications. The starting chapters of this book cover the foundations of generative models, large language models and autonomous AI agents, prompt engineering, retrieval-augmented generation, structured outputs, and intelligent workflows. Written for engineers and system designers, the chapters lay the theoretical and technical basis for automation systems that are adaptive and autonomous. The centre chapters of the book will then focus on the design and development of intelligent AI agents, including tool integration, memory, reasoning, planning, and feedback-driven learning. They specifically focus on multi-agent architectures, communication, task allocation, collaborative decision making, coordinated automation, etc. The contents of the book extend to agentic workflow orchestration, enterprise system integration, recovery from errors, and reliable automation pipelines. In AI-enhanced scenarios, it addresses important aspects pertaining to security, privacy, explainability, trustworthiness, and human oversight. The last chapters focus on the assessment, activation, and actual use of agentic and generative AI systems, examining task success, operational reliability, computation efficiency, cost-efficiency and tracking. In real-world applications in manufacturing, health care and cyber defence domains, intelligent agents have the potential to transform the operations of complex processes. Altogether, the chapters provide a structured reference for the researchers, academicians, students, AI developers, and industry practitioners, who are seeking to design, implement and evaluate scalable, trustworthy, and adaptable intelligent automation systems.',
     ],
     readership:
       'Researchers, academics, postgraduate students, and industry professionals in agentic AI, generative artificial intelligence, intelligent automation, and intelligent decision-making.',

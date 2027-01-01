@@ -10,7 +10,7 @@ const CHAPTERS: Record<string, number> = {
 
 test('book prices match the NCL ISBN batch; chapters have fixed US$ and NT$ prices', () => {
   assert.deepEqual(VOLUME_PRICES['sisdt/quantum-safe-cyber-defense'], { bookUsd: 120, bookTwd: 4000, chapterUsd: 25, chapterTwd: 800, freeChapters: [1] })
-  assert.deepEqual(VOLUME_PRICES['lnmri/agentic-generative-ai-intelligent-automation'], { bookUsd: 100, bookTwd: 3300, chapterUsd: 20, chapterTwd: 650 })
+  assert.deepEqual(VOLUME_PRICES['lnmri/agentic-generative-ai-intelligent-automation'], { bookUsd: 100, bookTwd: 3300, chapterUsd: 20, chapterTwd: 650, freeChapters: [1] })
 })
 
 test('a chapter costs more than its share of the book in both currencies, within US$15–25', () => {
@@ -34,7 +34,7 @@ test('the NT$ price stays close to the book\'s own NT$/US$ ratio', () => {
 
 test('cart items are priced by their volume', () => {
   assert.deepEqual(itemPrice(chapterItemId('sisdt', 'quantum-safe-cyber-defense', 3)), { usd: 25, twd: 800 })
-  assert.equal(itemPriceUsd(chapterItemId('lnmri', 'agentic-generative-ai-intelligent-automation', 1)), 20)
+  assert.equal(itemPriceUsd(chapterItemId('lnmri', 'agentic-generative-ai-intelligent-automation', 2)), 20)
   assert.equal(itemPrice(chapterItemId('sisdt', 'not-for-sale', 1)), null)
   assert.equal(itemPrice('garbage'), null)
 })

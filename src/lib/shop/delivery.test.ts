@@ -16,8 +16,10 @@ test('chapter 1 of Quantum-Safe is free and never priced; its other chapters and
   assert.deepEqual(cartTotal([`${QS}/1`, `${QS}/2`]), { usd: 25, twd: 800 })
 })
 
-test('the Agentic AI book has no free chapter', () => {
-  for (let n = 1; n <= 9; n++) assert.equal(isFreeItem(`${AG}/${n}`), false)
+test('the Agentic AI book gives chapter 1 away too, and sells the rest (January 2027)', () => {
+  assert.equal(isFreeItem(`${AG}/1`), true)
+  for (let n = 2; n <= 9; n++) assert.equal(isFreeItem(`${AG}/${n}`), false)
+  assert.equal(isFreeItem(`${AG}/book`), false)
 })
 
 test('each item has one fixed storage key and a readable file name', () => {
