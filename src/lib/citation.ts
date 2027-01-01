@@ -176,13 +176,6 @@ export function ieeeCitation(article: Article, journal: JournalDetail): string {
   return `${authors ? `${authors}, ` : ''}"${article.title}," ${journal.title}, vol. ${article.volume}, no. ${article.issue}${pages}, ${year(article.publishedIso)}${end}`
 }
 
-/** Springer (LNCS): Okafor, A.N., Reyes-Morales, D.: Title. Journal 1(2), 45–67 (2026). https://doi.org/… */
-export function springerCitation(article: Article, journal: JournalDetail): string {
-  const authors = authorNames(article).map(harvardName).join(', ')
-  const pages = article.pages ? `, ${article.pages}` : ''
-  return `${authors ? `${authors}: ` : ''}${article.title}. ${journal.title} ${article.volume}(${article.issue})${pages} (${year(article.publishedIso)}). ${locator(article)}`
-}
-
 export function bibtexCitation(article: Article, journal: JournalDetail): string {
   const type = article.type === 'Review' || article.type === 'Research Article' ? 'article' : 'article'
   const lines = [
@@ -252,7 +245,6 @@ export type CitationFormat =
   | 'harvard'
   | 'vancouver'
   | 'ieee'
-  | 'springer'
   | 'plain'
   | 'bibtex'
   | 'ris'
@@ -266,7 +258,6 @@ export const citationFormats: { id: CitationFormat; label: string; filename: (sl
   { id: 'harvard', label: 'Harvard', filename: (s) => `${s}-harvard.txt` },
   { id: 'vancouver', label: 'Vancouver', filename: (s) => `${s}-vancouver.txt` },
   { id: 'ieee', label: 'IEEE', filename: (s) => `${s}-ieee.txt` },
-  { id: 'springer', label: 'Springer', filename: (s) => `${s}-springer.txt` },
   { id: 'plain', label: 'Plain text', filename: (s) => `${s}.txt` },
   { id: 'bibtex', label: 'BibTeX', filename: (s) => `${s}.bib` },
   { id: 'ris', label: 'RIS', filename: (s) => `${s}.ris` },
@@ -287,8 +278,6 @@ export function buildCitation(format: CitationFormat, article: Article, journal:
       return vancouverCitation(article, journal)
     case 'ieee':
       return ieeeCitation(article, journal)
-    case 'springer':
-      return springerCitation(article, journal)
     case 'bibtex':
       return bibtexCitation(article, journal)
     case 'ris':

@@ -109,36 +109,6 @@ const ieeeList = (names: string[]) => {
   return `${forms.slice(0, -1).join(', ')}, and ${forms[forms.length - 1]}`
 }
 
-/** "Chui, K.T., Gaurav, A." — Springer lists every name, initials unspaced. */
-const springerList = (names: string[]) => names.map(harvardName).join(', ')
-
-/**
- * APA's sentence case for a book or chapter title: capitals only on the first
- * word, the first word after a colon, and words that are capitalised inside
- * (acronyms such as AI, IoT, 6G). "Quantum-Safe Cyber Defense: Cryptography,
- * Protocols" → "Quantum-safe cyber defense: Cryptography, protocols".
- * Proper nouns cannot be told apart and are lowered too.
- */
-export const sentenceCase = (title: string) => {
-  let start = true
-  return title
-    .split(/(\s+)/)
-    .map((token) => {
-      if (/^\s+$/.test(token)) return token
-      const word = token
-        .split('-')
-        .map((part, i) => {
-          if (/[A-Z0-9]/.test(part.slice(1))) return part
-          if (start && i === 0) return part
-          return part.toLowerCase()
-        })
-        .join('-')
-      start = /:$/.test(token)
-      return word
-    })
-    .join('')
-}
-
 const harvardEnd = (x: { doi: string | null; url: string }) => (x.doi ? `doi: ${x.doi}.` : `Available at: ${x.url}.`)
 const vancouverEnd = (x: { doi: string | null; url: string }) => (x.doi ? `doi:${x.doi}` : `Available from: ${x.url}`)
 const ieeeEnd = (x: { doi: string | null; url: string }) => (x.doi ? `, doi: ${x.doi}.` : `. [Online]. Available: ${x.url}`)
@@ -162,15 +132,7 @@ function bookCitation(format: CitationFormat, b: BookCiteInput): string {
   const pages = b.pages ? enDash(b.pages) : null
 
   switch (format) {
-    case 'apa': {
-      // APA 7: title in sentence case, series and volume in parentheses, the
-      // DOI when there is one (publisher's model, January 2027).
-      const series = ` (${b.seriesTitle}${b.volume ? `, Vol. ${b.volume}` : ''})`
-      const end = b.doi ? ` ${doiUrl(b.doi)}` : ''
-      if (!n) return `${sentenceCase(b.title)}${series}. (${y}). ${siteName}.${end}`
-      const lead = `${apaList(b.people)}${ed ? ` (${plural(n, 'Ed.', 'Eds.')}).` : ''}`
-      return `${lead} (${y}). ${sentenceCase(b.title)}${series}. ${siteName}.${end}`
-    }
+    case 'apa':
     case 'plain': {
       const detail = [b.volume ? `Vol. ${b.volume}` : null, pages ? `pp. ${pages}` : null].filter(Boolean).join(', ')
       const vol = detail ? ` (${detail})` : ''
@@ -197,33 +159,25 @@ function bookCitation(format: CitationFormat, b: BookCiteInput): string {
     }
     case 'ieee': {
       const lead = n ? `${ieeeList(b.people)}${ed ? `, ${plural(n, 'Ed.', 'Eds.')}` : ''}, ` : ''
-      // K. T. Chui and A. Gaurav, Title, Series, vol. 1. NextGenIQ Press, 2026, ISBN: … (publisher's model, January 2027)
-      const series = `${b.seriesTitle}${b.volume ? `, vol. ${b.volume}` : ''}`
-      const ids = [b.isbn ? `ISBN: ${b.isbn}` : null, b.doi ? `doi: ${b.doi}` : null].filter(Boolean).join(', ')
-      return `${lead}${b.title}, ${series}. ${siteName}, ${y}${ids ? `, ${ids}` : ''}.`
-    }
-    case 'springer': {
-      // Chui, K.T., Gaurav, A.: Title. Series, vol. 1. NextGenIQ Press (2026). ISBN: … (publisher's model, January 2027)
-      const lead = n ? `${springerList(b.people)}${ed ? ' (eds.)' : ''}: ` : ''
-      const ids = [b.isbn ? `ISBN: ${b.isbn}` : null, b.doi ? doiUrl(b.doi) : null].filter(Boolean).join('. ')
-      return `${lead}${b.title}. ${b.seriesTitle}${b.volume ? `, vol. ${b.volume}` : ''}. ${siteName} (${y}).${ids ? ` ${ids}.` : ''}`
+      return `${lead}${b.title} (${b.seriesTitle}${b.volume ? `, vol. ${b.volume}` : ''}). ${siteName}, ${y}${pages ? `, pp. ${pages}` : ''}${ieeeEnd(b)}`
     }
     case 'bibtex': {
-      // Full given names and the publisher's field order (January 2027).
+      const field = ed ? 'editor ' : 'author '
       const lines = [
         `@book{${bibKey(b.people, y, b.title)},`,
-        n ? `  ${ed ? 'editor' : 'author'}    = {${b.people.map(invertFull).join(' and ')}},` : null,
+        n ? `  ${field} = {${b.people.map(invert).join(' and ')}},` : null,
         `  title     = {${b.title}},`,
-        `  series    = {${b.seriesTitle}},`,
-        b.volume ? `  volume    = {${b.volume}},` : null,
         `  publisher = {${siteName}},`,
         `  year      = {${y}},`,
+        `  series    = {${b.seriesTitle}},`,
+        b.volume ? `  volume    = {${b.volume}},` : null,
+        pages ? `  pages     = {${pages.replace('–', '--')}},` : null,
         b.isbn ? `  isbn      = {${b.isbn}},` : null,
         b.doi ? `  doi       = {${b.doi}},` : null,
-      ].filter((line): line is string => Boolean(line))
-      // No comma after the last field, as in the publisher's example.
-      lines[lines.length - 1] = lines[lines.length - 1].replace(/,$/, '')
-      return [...lines, '}'].join('\n')
+        `  url       = {${loc}}`,
+        '}',
+      ]
+      return lines.filter(Boolean).join('\n')
     }
     case 'ris': {
       const [start, end] = (pages ?? '').split('–')
@@ -276,10 +230,8 @@ function chapterCitation(format: CitationFormat, c: ChapterCiteInput, b: BookCit
     case 'plain': {
       const detail = [b.volume ? `Vol. ${b.volume}` : null, pages ? `pp. ${pages}` : null].filter(Boolean).join(', ')
       const inEds = eds.length ? `${apaInList(eds)} (${plural(eds.length, 'Ed.', 'Eds.')}), ` : ''
-      const title = format === 'apa' ? sentenceCase(c.title) : c.title
-      const book = format === 'apa' ? sentenceCase(b.title) : b.title
-      const lead = c.authors.length ? `${apaList(c.authors)} (${y}). ${title}.` : `${title}. (${y}).`
-      return `${lead} In ${inEds}${book}${detail ? ` (${detail})` : ''}. ${siteName}. ${loc}`
+      const lead = c.authors.length ? `${apaList(c.authors)} (${y}). ${c.title}.` : `${c.title}. (${y}).`
+      return `${lead} In ${inEds}${b.title}${detail ? ` (${detail})` : ''}. ${siteName}. ${loc}`
     }
     case 'mla': {
       const editedBy = eds.length ? `edited by ${mlaEditedBy(eds)}, ` : ''
@@ -303,20 +255,13 @@ function chapterCitation(format: CitationFormat, c: ChapterCiteInput, b: BookCit
       const inEds = eds.length ? `, ${ieeeList(eds)}, ${plural(eds.length, 'Ed.', 'Eds.')}` : ''
       return `${lead}"${c.title}," in ${b.title}${inEds}. ${siteName}, ${y}${pages ? `, pp. ${pages}` : ''}${ieeeEnd(c)}`
     }
-    case 'springer': {
-      // Chui, K.T., Gaurav, A.: Chapter. In: Book. Series, vol. 1, pp. 1–34. NextGenIQ Press (2026)
-      const lead = c.authors.length ? `${springerList(c.authors)}: ` : ''
-      const inEds = eds.length ? `${springerList(eds)} (eds.) ` : ''
-      const series = `${b.seriesTitle}${b.volume ? `, vol. ${b.volume}` : ''}${pages ? `, pp. ${pages}` : ''}`
-      return `${lead}${c.title}. In: ${inEds}${b.title}. ${series}. ${siteName} (${y}).${c.doi ? ` ${doiUrl(c.doi)}` : ''}`
-    }
     case 'bibtex': {
       const lines = [
         `@incollection{${bibKey(c.authors, y, c.title)},`,
-        c.authors.length ? `  author    = {${c.authors.map(invertFull).join(' and ')}},` : null,
+        c.authors.length ? `  author    = {${c.authors.map(invert).join(' and ')}},` : null,
         `  title     = {${c.title}},`,
         `  booktitle = {${b.title}},`,
-        eds.length ? `  editor    = {${eds.map(invertFull).join(' and ')}},` : null,
+        eds.length ? `  editor    = {${eds.map(invert).join(' and ')}},` : null,
         `  publisher = {${siteName}},`,
         `  year      = {${y}},`,
         pages ? `  pages     = {${pages.replace('–', '--')}},` : null,
