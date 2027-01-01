@@ -223,7 +223,7 @@ export const lnmri: Series = {
     ctas: [
       { label: 'Propose a volume', pageId: 'propose-volume' },
       { label: 'Editorial board', pageId: 'editorial-board' },
-      { label: 'Forthcoming volumes', pageId: 'volumes' },
+      { label: 'Volumes', pageId: 'volumes' }, // was 'Forthcoming volumes' until Volume 1 was published (January 2027)
     ],
     facts: seriesFacts,
     editorsLabel: 'Series editor',
@@ -296,7 +296,7 @@ export const lnmri: Series = {
       ]),
     ]),
     page('indexing-abstracting', 'Indexing & abstracting', 'Indexing and Abstracting', 'Indexing status of LNMRI.', []), // Blank until indexing is confirmed (publisher, November 2026).
-    page('volumes', 'Forthcoming volumes', 'Forthcoming volumes', 'Forthcoming volumes in LNMRI.', [
+    page('volumes', 'Volumes', 'Volumes', 'Published and forthcoming volumes in LNMRI.', [
       plain([
         'The volumes of LNMRI are listed below; each links to its own page. We currently welcome proposals for monographs, edited collections, and proceedings from conferences, symposia, and workshops within the series scope.',
       ]),
