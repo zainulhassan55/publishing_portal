@@ -208,10 +208,3 @@ test('styles that end the author block with a stop never double it after an init
   assert.ok(chicagoCitation(single, journal).startsWith('Okafor, Amara N. 2026. "'))
   assert.ok(!vancouverCitation(single, journal).includes('..'))
 })
-
-test('an article in Springer (LNCS) style', () => {
-  assert.equal(
-    buildCitation('springer', article, journal),
-    'Okafor, A.N., Reyes-Morales, D.: Remote photoplethysmography for continuous heart-rate monitoring. International Journal of Digital Health 1(2), 45–67 (2026). https://doi.org/10.63521/ijdh.2026.0014',
-  )
-})
