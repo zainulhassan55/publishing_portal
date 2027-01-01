@@ -45,7 +45,7 @@ export type Money = { usd: number; twd: number }
 /** Keyed by `<series slug>/<volume slug>`. A volume not listed here is not for sale yet. */
 export const VOLUME_PRICES: Record<string, VolumePrice> = {
   'sisdt/quantum-safe-cyber-defense': { bookUsd: 120, bookTwd: 4000, chapterUsd: 25, chapterTwd: 800, freeChapters: [1] },
-  'lnmri/agentic-generative-ai-intelligent-automation': { bookUsd: 100, bookTwd: 3300, chapterUsd: 20, chapterTwd: 650 },
+  'lnmri/agentic-generative-ai-intelligent-automation': { bookUsd: 100, bookTwd: 3300, chapterUsd: 20, chapterTwd: 650, freeChapters: [1] },
 }
 
 export const volumePrice = (seriesSlug: string, volumeSlug: string): VolumePrice | null => VOLUME_PRICES[`${seriesSlug}/${volumeSlug}`] ?? null
